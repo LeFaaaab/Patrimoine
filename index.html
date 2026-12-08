@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Mon Patrimoine</title>
+<meta name="description" content="Suivi de patrimoine personnel (PEA, crypto, livrets, immobilier). Les données restent sur ton appareil.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Patrimoine">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0B1220">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --ink:#F2F4FB; --ink2:#0B1220; --hero1:#3A4FD1; --hero2:#7C4FE0;
+  --indigo:#5B7CFA; --indigo-l:rgba(91,124,250,.16);
+  --mint:#22E0AC; --mint-l:rgba(34,224,172,.14);
+  --coral:#FF7B7B; --coral-l:rgba(255,123,123,.14);
+  --amber:#FFC233; --amber-l:rgba(255,194,51,.14);
+  --violet:#B27CF2; --violet-l:rgba(178,124,242,.16);
+  --terra:#F0876A; --terra-l:rgba(240,135,106,.14);
+  --sky:#2BCCEE; --sky-l:rgba(43,204,238,.14);
+  --bg:#0A0E1B; --card:#141C30; --border:rgba(255,255,255,.08); --muted:#8D96B8; --muted2:#4E5776;
+  --radius:20px; --radius-sm:14px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+.boot-spinner{width:38px;height:38px;border-radius:50%;border:3px solid rgba(91,124,250,.2);
+  border-top-color:#5B7CFA;animation:bootspin .7s linear infinite;}
+@keyframes bootspin{to{transform:rotate(360deg);}}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Inter,sans-serif;
+  -webkit-font-smoothing:antialiased; overscroll-behavior-y:none;}
+h1,h2,h3,p{margin:0;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;-webkit-appearance:none;}
+input,select{font-family:inherit;-webkit-appearance:none;appearance:none;}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--indigo);outline-offset:1px;}
+.seg button,.tabbar button,.rail-btn{-webkit-tap-highlight-color:transparent;}
+.seg button:focus,.tabbar button:focus,.rail-btn:focus,.seg button:focus-visible,.tabbar button:focus-visible,.rail-btn:focus-visible{outline:none;}
+svg{display:block;}
+
+/* ---------- Layout ---------- */
+.app{min-height:100vh;display:flex;}
+.desktop-rail{width:88px;flex-shrink:0;background:var(--card);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 0;position:sticky;top:0;height:100vh;}
+.main{flex:1;min-width:0;display:flex;justify-content:center;}
+.screen{width:100%;max-width:520px;min-height:100vh;background:var(--bg);position:relative;
+  padding-bottom:calc(84px + var(--safe-b));}
+@media(min-width:640px){ .screen{max-width:480px; box-shadow:0 0 0 1px var(--border); min-height:100vh;} }
+
+/* ---------- Topbar ---------- */
+.topbar{position:sticky;top:0;z-index:15;background:rgba(10,14,27,.85);backdrop-filter:blur(14px);
+  padding:calc(14px + var(--safe-t)) 20px 12px;display:flex;align-items:center;justify-content:space-between;}
+.topbar h1{font-size:21px;font-weight:800;letter-spacing:-.01em;}
+.topbar .sub{font-size:12.5px;color:var(--muted);margin-top:1px;}
+.topbar .icbtn{width:38px;height:38px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;border:1px solid var(--border);}
+
+/* ---------- Bottom tab bar ---------- */
+.bottom-dock{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:520px;margin:0 auto;}
+.reminder-banner{display:flex;align-items:center;gap:10px;padding:11px 16px;margin:0 10px 8px;border-radius:16px;
+  background:linear-gradient(135deg,var(--indigo),#5B7CFA);color:#fff;box-shadow:0 6px 20px rgba(67,97,238,.35);
+  animation:fadeIn .3s ease;}
+.reminder-banner .txt{flex:1;font-size:12.5px;font-weight:700;line-height:1.3;}
+.reminder-banner button{background:rgba(255,255,255,.22);color:#fff;font-size:12px;font-weight:800;
+  padding:8px 14px;border-radius:11px;white-space:nowrap;}
+.tabbar{position:relative;z-index:30;
+  background:rgba(10,14,27,.85);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding:8px 8px calc(8px + var(--safe-b));
+  display:flex;justify-content:space-around;max-width:520px;margin:0 auto;}
+@media(min-width:640px){ .tabbar{max-width:480px;} }
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 14px;border-radius:14px;
+  min-width:64px;transition:background .15s;}
+.tabbar button .ic{width:24px;height:24px;color:var(--muted2);transition:color .15s;}
+.tabbar button .lbl{font-size:10.5px;font-weight:700;color:var(--muted2);transition:color .15s;white-space:nowrap;}
+.tabbar button.active .ic{color:var(--indigo);}
+.tabbar button.active .lbl{color:var(--indigo);}
+
+/* ---------- Content ---------- */
+.pad{padding:4px 20px 20px;}
+.fade-in{animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{transform:translateY(4px)}to{transform:translateY(0)}}
+
+/* ---------- Hero card ---------- */
+.hero{background:linear-gradient(150deg,var(--hero1) 0%,var(--hero2) 100%);border-radius:24px;
+  padding:24px 22px;color:#fff;margin:6px 0 16px;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,rgba(67,97,238,.35),transparent 70%);}
+.hero .lbl{font-size:12px;font-weight:700;opacity:.65;text-transform:uppercase;letter-spacing:.04em;}
+.hero .val{font-size:38px;font-weight:800;letter-spacing:-.02em;margin-top:4px;}
+.hero .delta{display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:5px 10px;border-radius:99px;
+  font-size:12.5px;font-weight:700;background:rgba(255,255,255,.12);}
+.hero .delta.pos{color:#6EE7C0;} .hero .delta.neg{color:#FF9B9B;}
+
+/* ---------- Stat pill row (scroll snap) ---------- */
+.stat-scroll{display:flex;gap:8px;margin:0 0 6px;}
+.stat-scroll::-webkit-scrollbar{display:none;}
+.stat-pill{flex:1 1 0;min-width:0;border-radius:16px;padding:12px 10px;background:var(--card);border:1px solid var(--border);}
+.stat-pill .l{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.stat-pill .v{font-size:15.5px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+
+/* ---------- Section ---------- */
+.section-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.03em;margin:28px 2px 12px;}
+.section-title .dot{width:7px;height:7px;border-radius:99px;}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:16px;border:1px solid var(--border);}
+
+/* ---------- List rows (entries) ---------- */
+.list{display:flex;flex-direction:column;gap:8px;}
+.row-item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:12px 14px;text-align:left;width:100%;transition:transform .1s, background .15s;}
+.row-item:active{transform:scale(.98);background:#1B2440;}
+.row-item .ic{width:38px;height:38px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.row-item .mid{flex:1;min-width:0;}
+.row-item .mid .t1{font-size:14.5px;font-weight:700;color:var(--ink);}
+.row-item .mid .t2{font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.row-item .right{text-align:right;flex-shrink:0;}
+.row-item .right .v1{font-size:14.5px;font-weight:800;}
+.row-item .right .v2{font-size:11.5px;font-weight:700;margin-top:1px;}
+
+/* ---------- FAB / add button ---------- */
+.add-row-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px;
+  border-radius:16px;border:1.5px dashed var(--border);color:var(--indigo);font-weight:700;font-size:14px;margin-top:4px;}
+.add-row-btn:active{background:var(--indigo-l);}
+
+/* ---------- Segmented control ---------- */
+.segwrap{overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none;margin:0 -20px 4px;padding:0 20px;}
+.segwrap::-webkit-scrollbar{display:none;}
+.seg{display:flex;gap:8px;padding:2px 2px 10px;width:max-content;}
+.seg button{padding:9px 16px;border-radius:99px;font-size:13.5px;font-weight:700;background:var(--card);
+  border:1px solid var(--border);color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:6px;
+  transition:background .18s ease,color .18s ease,border-color .18s ease;}
+.seg button.active{color:#fff;border-color:transparent;}
+
+/* ---------- Gauge ---------- */
+.gauge-wrap{display:flex;justify-content:center;padding:8px 0 4px;}
+.year-slider{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;
+  background:linear-gradient(90deg,var(--sky) 0%,var(--sky) var(--pct,50%),#232C48 var(--pct,50%),#232C48 100%);
+  outline:none;margin:6px 0;}
+.year-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
+  background:#fff;border:4px solid var(--sky);box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;}
+.year-slider::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--sky);
+  box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;}
+.year-slider::-moz-range-track{height:8px;border-radius:99px;background:#232C48;}
+.year-slider::-moz-range-progress{height:8px;border-radius:99px;background:var(--sky);}
+
+/* ---------- Bars (mini progress) ---------- */
+.bar-row{display:flex;align-items:center;gap:10px;font-size:13px;padding:6px 0;}
+.bar-row .lbl{width:104px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:600;}
+.bar-track{flex:1;background:#232C48;border-radius:99px;height:7px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:99px;}
+.bar-row .pct{width:42px;text-align:right;font-weight:700;font-size:12px;color:var(--muted);}
+
+/* ---------- Bottom sheet ---------- */
+.sheet-backdrop{position:fixed;inset:0;background:rgba(10,14,25,.45);z-index:50;opacity:0;pointer-events:none;
+  transition:opacity .25s ease;}
+.sheet-backdrop.open{opacity:1;pointer-events:auto;}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:var(--card);
+  border-radius:24px 24px 0 0;max-width:520px;margin:0 auto;
+  padding:10px 20px calc(24px + var(--safe-b));max-height:88vh;overflow-y:auto;
+  transform:translateY(105%);transition:transform .3s cubic-bezier(.32,.72,0,1);}
+@media(min-width:640px){ .sheet{max-width:480px;} }
+.sheet.open{transform:translateY(0);}
+.sheet .handle{width:36px;height:4px;border-radius:99px;background:var(--border);margin:6px auto 14px;}
+.sheet h2{font-size:18px;font-weight:800;margin-bottom:14px;}
+.field{margin-bottom:14px;}
+.field label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;}
+.field input,.field select{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--border);
+  background:var(--bg);font-size:16px;font-weight:600;color:var(--ink);}
+.field input:focus,.field select:focus{border-color:var(--indigo);background:var(--card);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.sheet-actions{display:flex;gap:10px;margin-top:6px;}
+.btn{flex:1;padding:14px;border-radius:16px;font-size:15px;font-weight:800;text-align:center;}
+.btn-primary{background:var(--indigo);color:#fff;}
+.btn-primary:active{background:#3651d4;}
+.btn-danger{background:var(--coral-l);color:var(--coral);}
+.btn-danger:active{background:#4a2020;}
+.btn-ghost{background:var(--bg);color:var(--muted);}
+
+/* ---------- Empty state ---------- */
+.empty{text-align:center;padding:34px 16px;color:var(--muted);}
+.empty .e-ic{font-size:34px;margin-bottom:8px;}
+.empty .e-t{font-weight:700;color:var(--ink);font-size:14.5px;}
+.empty .e-s{font-size:12.5px;margin-top:3px;}
+
+/* ---------- Chart box ---------- */
+.chart-box{position:relative;width:100%;}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%) translateY(20px);
+  background:var(--ink2);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:700;
+  z-index:60;opacity:0;pointer-events:none;transition:all .25s ease;box-shadow:0 8px 24px rgba(0,0,0,.25);
+  display:flex;align-items:center;white-space:nowrap;max-width:calc(100vw - 32px);}
+.toast .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+
+/* ---------- Desktop rail nav ---------- */
+.desktop-rail{display:none;}
+@media(min-width:900px){
+  .desktop-rail{display:flex;}
+  .tabbar{display:none;}
+  .screen{padding-bottom:20px;}
+}
+.rail-btn{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:var(--muted2);}
+.rail-btn .ic{width:22px;height:22px;}
+.rail-btn.active{background:var(--indigo-l);color:var(--indigo);}
+
+/* misc */
+.hidden{display:none!important;}
+.text-mint{color:var(--mint)} .text-coral{color:var(--coral)}
+.grid2c{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+/* ---------- Actualisation des cours ---------- */
+@keyframes spin{to{transform:rotate(360deg);}}
+[data-refresh-prices].spin svg{animation:spin 1s linear infinite;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheetBackdrop" class="sheet-backdrop"></div>
+<div id="sheet" class="sheet"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ============================== TOKENS ============================== */
+const C = {
+  ink:"#F2F4FB", indigo:"#5B7CFA", indigoL:"rgba(91,124,250,.16)", mint:"#22E0AC", mintL:"rgba(34,224,172,.14)",
+  coral:"#FF7B7B", coralL:"rgba(255,123,123,.14)", amber:"#FFC233", amberL:"rgba(255,194,51,.14)",
+  violet:"#B27CF2", violetL:"rgba(178,124,242,.16)", terra:"#F0876A", terraL:"rgba(240,135,106,.14)",
+  sky:"#2BCCEE", skyL:"rgba(43,204,238,.14)", border:"rgba(255,255,255,.08)", muted:"#8D96B8", slate:"#8FA0F5",
+  card:"#141C30", bg:"#0A0E1B",
+};
+const CLASS_COLOR = { PEA: C.indigo, Crypto: C.coral, Bricks: C.terra, Livrets: C.mint };
+const PALETTE = [C.indigo,C.coral,C.mint,C.amber,C.violet,C.terra,C.sky,"#C00000","#9DC3E6","#F4B183","#A9D18E","#FFE699"];
+const REGION_COLORS = {"Amérique du Nord":C.indigo,"Europe":C.mint,"Asie-Pacifique":C.coral,"Moyen-Orient":C.violet,"Asie":C.coral,"Amérique latine":C.mint,"Afrique":C.terra,"Non ventilé":"#C9CDD6"};
+
+const fmtEUR = (v, d=0) => (typeof v==='number' && isFinite(v) ? v : 0).toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtEURShort = (v) => { const n=(typeof v==='number' && isFinite(v)) ? v : 0; if(Math.abs(n)>=1000) return `${(n/1000).toFixed(n>=10000?0:1)}k€`; return fmtEUR(n); };
+const fmtPct = (v, d=1) => `${(((typeof v==='number' && isFinite(v)) ? v : 0)*100).toFixed(d)}%`;
+const MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const MONTHS_SHORT = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const fmtMonth = (iso) => { if(!iso) return ""; const [y,m]=iso.split("-"); return `${MONTHS[parseInt(m,10)-1]} ${y}`; };
+const fmtMonthShort = (iso) => { if(!iso) return ""; const [y,m]=iso.split("-"); return `${MONTHS_SHORT[parseInt(m,10)-1]} ${y.slice(2)}`; };
+const fmtDate = (iso) => { if(!iso) return ""; const [y,m,d]=iso.split("-"); return `${d}/${m}/${y.slice(2)}`; };
+const uid = () => Math.random().toString(36).slice(2,10);
+const esc = (s) => (s===null||s===undefined) ? "" : String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+/* ============================== ICONES (SVG inline, style lucide) ============================== */
+const ICONS = {
+  refresh: `<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 3v5h-5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  home: `<path d="M3 11.5 12 4l9 7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9" stroke-linecap="round" stroke-linejoin="round"/>`,
+  wallet: `<path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 7v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="14" r="1.6"/>`,
+  trend: `<path d="M3 17 9 11l4 4 8-8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h6v6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  plus: `<path d="M12 5v14M5 12h14" stroke-linecap="round"/>`,
+  x: `<path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/>`,
+  trash: `<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m2 0v13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7h10Z" stroke-linecap="round" stroke-linejoin="round"/>`,
+  chevron: `<path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  building: `<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M4 21h16M4 21H2M20 21h2M9 8h.01M9 12h.01M9 16h.01M13 8h.01M13 12h.01M13 16h.01M14 21v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  coin: `<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2c0-1 1-1.7 2.5-1.7s2.5.7 2.5 1.7-1 1.4-2.5 1.7-2.5.9-2.5 1.9 1 1.7 2.5 1.7 2.5-.6 2.5-1.6M12 6.3v1.1M12 16.6v1.1" stroke-linecap="round"/>`,
+  piggy: `<path d="M18 8.5a3 3 0 0 0-2.7-3l-.6-1.6a.5.5 0 0 0-.9-.1L12.8 5.4A7.5 7.5 0 0 0 5 12.8V15l-2 2.3a.6.6 0 0 0 .4 1H5v1.7a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V19h4v1a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2.2A6 6 0 0 0 19 13v-1.3l1.4-.5a.5.5 0 0 0 0-.9L18 9.3Z" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="11" r=".6" fill="currentColor" stroke="none"/>`,
+  target: `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>`,
+  pencil: `<path d="m17 3 4 4L7 21H3v-4L17 3Z" stroke-linecap="round" stroke-linejoin="round"/>`,
+  calendar: `<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke-linecap="round"/>`,
+  info: `<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 8v.01" stroke-linecap="round"/>`,
+  world: `<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z" stroke-linecap="round"/>`,
+  sparkle: `<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.5 15.5l2.9 2.9M5.6 18.4l2.8-2.8M15.5 8.5l2.9-2.9" stroke-linecap="round"/>`,
+  download: `<path d="M12 3v12m0 0-4-4m4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  upload: `<path d="M12 21V9m0 0-4 4m4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  search: `<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/>`,
+  compass: `<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>`,
+};
+function ic(name, size=20, strokeW=2){
+  return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeW}">${ICONS[name]||''}</svg>`;
+}
+function btcIcon(size=20){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="16" fill="#F7931A"/>
+    <path fill="#fff" d="M21.7 14.1c.3-2-1.2-3-3.3-3.7l.7-2.7-1.6-.4-.7 2.6c-.4-.1-.9-.2-1.3-.3l.7-2.7-1.6-.4-.7 2.7c-.4-.1-.7-.2-1-.2v0l-2.3-.6-.4 1.7s1.2.3 1.2.3c.7.2.8.6.8.9l-.8 3.2c0 .1.1 0 .1.1v0l-1.1 4.5c-.1.2-.3.5-.8.4 0 0-1.2-.3-1.2-.3l-.8 1.8 2.2.5c.4.1.8.2 1.2.3l-.7 2.8 1.6.4.7-2.7c.4.1.9.2 1.3.3l-.7 2.7 1.6.4.7-2.8c2.8.5 4.9.3 5.7-2.2.7-2-.03-3.2-1.5-3.9 1.1-.2 1.9-1 2.1-2.5Zm-3.7 5.2c-.5 2-3.9 1-5 .7l.9-3.6c1.1.3 4.6.8 4.1 2.9Zm.5-5.3c-.5 1.8-3.3.9-4.2.7l.8-3.3c.9.2 3.9.6 3.4 2.6Z"/>
+  </svg>`;
+}
+function bricksIcon(size=20){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 32 32">
+    <rect width="32" height="32" rx="9" fill="#E76F51"/>
+    <rect x="3.5" y="6.5" width="11" height="6.2" rx="1.2" fill="#fff"/>
+    <rect x="17" y="6.5" width="11.5" height="6.2" rx="1.2" fill="#fff" opacity=".88"/>
+    <rect x="9.5" y="14.7" width="13" height="6.2" rx="1.2" fill="#fff" opacity=".88"/>
+    <rect x="3.5" y="22.9" width="11" height="6.2" rx="1.2" fill="#fff" opacity=".72"/>
+    <rect x="17" y="22.9" width="11.5" height="6.2" rx="1.2" fill="#fff" opacity=".72"/>
+  </svg>`;
+}
+function piggyIcon(size=20){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="16" fill="#06D6A0"/>
+    <ellipse cx="15" cy="19.2" rx="9.5" ry="7" fill="#fff"/>
+    <ellipse cx="23.6" cy="19.7" rx="2.7" ry="2.2" fill="#fff"/>
+    <path d="M17.2 13.2c.2-1.8 1.6-3.1 3.1-3-.1 1.5-.9 2.8-2.2 3.5Z" fill="#fff"/>
+    <rect x="9" y="24.9" width="2.1" height="2.7" rx=".9" fill="#fff"/>
+    <rect x="19.8" y="24.9" width="2.1" height="2.7" rx=".9" fill="#fff"/>
+    <rect x="10.3" y="11.6" width="6.8" height="2.3" rx="1.1" fill="#06D6A0"/>
+    <circle cx="13.7" cy="9.3" r="2.5" fill="#FFC233" stroke="#fff" stroke-width="1.1"/>
+    <circle cx="24.7" cy="18.9" r=".55" fill="#06D6A0"/>
+  </svg>`;
+}
+
+/* ============================== DONNÉES DE RÉFÉRENCE PEA (source : MSCI, msci.com) ============================== */
+const DEFAULT_WORLD_COUNTRIES = [
+  {name:"États-Unis",region:"Amérique du Nord",w:0.7203},{name:"Japon",region:"Asie-Pacifique",w:0.0573},
+  {name:"Royaume-Uni",region:"Europe",w:0.0361},{name:"Canada",region:"Amérique du Nord",w:0.0341},
+  {name:"France",region:"Europe",w:0.0244},{name:"Suisse",region:"Europe",w:0.0232},
+  {name:"Allemagne",region:"Europe",w:0.0212},{name:"Australie",region:"Asie-Pacifique",w:0.0161},
+  {name:"Pays-Bas",region:"Europe",w:0.0141},{name:"Autres — Europe",region:"Europe",w:0.0424},
+  {name:"Autres — Asie-Pacifique",region:"Asie-Pacifique",w:0.0091},{name:"Autres — Moyen-Orient",region:"Moyen-Orient",w:0.0017},
+];
+const DEFAULT_EM_COUNTRIES = [
+  {name:"Taïwan",region:"Asie",w:0.2647},{name:"Corée du Sud",region:"Asie",w:0.2384},
+  {name:"Chine",region:"Asie",w:0.2031},{name:"Inde",region:"Asie",w:0.1039},
+  {name:"Brésil",region:"Amérique latine",w:0.0369},{name:"Autres (non détaillé)",region:"Non ventilé",w:0.153},
+];
+const DEFAULT_WORLD_SECTORS = [["Technologies de l'information",0.3027],["Financières",0.1588],["Industrie",0.1164],["Santé",0.0908],["Consommation discrétionnaire",0.0891],["Services de communication",0.0807],["Consommation de base",0.0501],["Énergie",0.0359],["Matériaux",0.033],["Services aux collectivités",0.026],["Immobilier",0.0167]].map(([name,w])=>({name,w}));
+const DEFAULT_EM_SECTORS = [["Technologies de l'information",0.4404],["Financières",0.1833],["Consommation discrétionnaire",0.0904],["Industrie",0.0626],["Services de communication",0.0582],["Matériaux",0.0522],["Consommation de base",0.0367],["Énergie",0.0304],["Santé",0.0216],["Immobilier",0.0123],["Services aux collectivités",0.0119]].map(([name,w])=>({name,w}));
+
+
+/* ============================== ÉTAT PAR DÉFAUT ============================== */
+const DEFAULT_STATE = {"pea": {"dca": [], "freeInvestments": [], "prixActuelWManual": null, "prixActuelEManual": null, "coursUrlWorld": "https://www.boursorama.com/bourse/trackers/cours/1rTWPEA/", "coursUrlEM": "https://www.boursorama.com/bourse/trackers/cours/1rTPAEEM/"}, "crypto": {"positions": [], "prixActuel": 0}, "livret": {"accounts": []}, "bricks": {"capitalInitial": 0, "entries": []}, "objectif": {"montantVise": 100000, "annee": 2035}, "projections": {"rendementPEA": 0.07, "contribPEA": 0, "rendementCrypto": 0.1, "contribCrypto": 0, "livretFixe": 0, "rendementBricks": 0.08, "horizon": 10}, "customAssets": [], "hiddenClasses": [], "lastExportMonth": null, "allocationTargets": {}, "benchmarkYear": null, "benchmarkValues": {}};
+
+/* ============================== ICÔNES DISPONIBLES POUR LES CATÉGORIES PERSONNALISÉES ============================== */
+const CUSTOM_ICON_CHOICES = [
+  {key:'building2', emoji:'🏢'}, {key:'shield', emoji:'🛡️'}, {key:'chart', emoji:'📊'},
+  {key:'home', emoji:'🏠'}, {key:'gem', emoji:'💎'}, {key:'bank', emoji:'🏦'},
+];
+const CUSTOM_COLOR_CHOICES = [C.indigo, C.coral, C.mint, C.amber, C.violet, C.terra, C.sky, "#845EC2"];
+
+/* ============================== STOCKAGE LOCAL (100% sur l'appareil) ============================== */
+const STORAGE_KEY = "patrimoine-data-v2";
+const APP_VERSION = "2026-12-08 · build 2 · cours auto";
+function migrateState(parsed){
+  if(!parsed.pea.freeInvestments) parsed.pea.freeInvestments = [];
+  if(!parsed.pea.prixMeta) parsed.pea.prixMeta = {world:null, em:null};
+  if(parsed.crypto && parsed.crypto.prixMeta === undefined) parsed.crypto.prixMeta = null;
+  if(parsed.pea.prixActuelWManual === undefined) parsed.pea.prixActuelWManual = null;
+  if(parsed.pea.prixActuelEManual === undefined) parsed.pea.prixActuelEManual = null;
+  if(parsed.pea.coursUrlWorld === undefined) parsed.pea.coursUrlWorld = null;
+  if(parsed.pea.coursUrlEM === undefined) parsed.pea.coursUrlEM = null;
+  if(!parsed.customAssets) parsed.customAssets = [];
+  parsed.customAssets.forEach(a=>{ if(a.rendement===undefined) a.rendement = 0.04; });
+  if(!parsed.referenceData) parsed.referenceData = {
+    worldCountries: JSON.parse(JSON.stringify(DEFAULT_WORLD_COUNTRIES)),
+    emCountries: JSON.parse(JSON.stringify(DEFAULT_EM_COUNTRIES)),
+    worldSectors: JSON.parse(JSON.stringify(DEFAULT_WORLD_SECTORS)),
+    emSectors: JSON.parse(JSON.stringify(DEFAULT_EM_SECTORS)),
+  };
+  if(!parsed.hiddenClasses) parsed.hiddenClasses = [];
+  if(!parsed.allocationTargets) parsed.allocationTargets = {};
+  if(parsed.benchmarkYear === undefined) parsed.benchmarkYear = null;
+  if(!parsed.benchmarkValues) parsed.benchmarkValues = {};
+  if(parsed.lastExportMonth === undefined) parsed.lastExportMonth = null;
+  if(parsed.crypto && parsed.crypto.prixActuel === undefined){
+    const sorted = [...(parsed.crypto.positions||[])].sort((a,b)=> (a.date||'').localeCompare(b.date||''));
+    parsed.crypto.prixActuel = sorted.length ? (sorted[sorted.length-1].prixActuel || 0) : 0;
+    (parsed.crypto.positions||[]).forEach(p=>{ delete p.prixActuel; });
+  }
+  return parsed;
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      return migrateState(JSON.parse(raw));
+    }
+  }catch(e){}
+  return migrateState(JSON.parse(JSON.stringify(DEFAULT_STATE)));
+}
+function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ============================== EXPORT : sauvegarde de tes données en fichier JSON ============================== */
+// Les données vivent dans le navigateur de chaque appareil. Pour passer du téléphone au PC (ou l'inverse) :
+// Exporter ici, puis Importer sur l'autre appareil. Sur mobile, l'export ouvre le menu Partager (Fichiers, AirDrop, mail…).
+function downloadFile(file){
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=> URL.revokeObjectURL(url), 1000);
+}
+function exportBackupJSON(){
+  try{
+    const now = new Date();
+    const ym = now.toISOString().slice(0,7);
+    const payload = {app:'mon-patrimoine', format:1, exportedAt:now.toISOString(), state:{...state, lastExportMonth: ym}};
+    const fileName = `patrimoine-donnees-${now.toISOString().slice(0,10)}.json`;
+    const file = new File([JSON.stringify(payload, null, 2)], fileName, {type:'application/json'});
+    const markDone = ()=>{ state.lastExportMonth = ym; saveState(); renderReminderBanner(); };
+    const isTouch = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
+    if(isTouch && navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], title:'Mes données — Mon Patrimoine'})
+        .then(()=>{ markDone(); toast('Données exportées'); })
+        .catch((e)=>{
+          if(e && e.name==='AbortError') return; // annulé par l'utilisateur
+          downloadFile(file); markDone(); toast('Fichier téléchargé');
+        });
+      return;
+    }
+    downloadFile(file);
+    markDone();
+    toast('Fichier téléchargé — garde-le précieusement');
+  }catch(e){
+    toast('Erreur lors de l\'export');
+  }
+}
+
+/* ============================== COURS AUTOMATIQUES ============================== */
+// ETF : lus dans prices.json (mis à jour plusieurs fois par jour par GitHub Actions, même domaine que l'app).
+// BTC : lu directement chez CoinGecko, avec prices.json en secours.
+// Règle : le prix le plus récent gagne. Une saisie manuelle reste en place jusqu'à ce qu'un cours plus récent arrive.
+const PRICES_URL = 'prices.json';
+const PRICE_KEYS = {world:'WPEA', em:'PAEEM'};            // clés de prices.json (cf. scripts/fetch_prices.py)
+const COINGECKO_URL = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur';
+const PRICE_MIN_INTERVAL_MS = 5*60*1000;
+let priceRefreshing = false, lastPriceAttempt = 0;
+
+const isPrice = (v)=> typeof v==='number' && isFinite(v) && v>0;
+const timeOf = (iso)=>{ const t = Date.parse(iso||''); return isFinite(t) ? t : 0; };
+
+function fmtPriceTime(iso){
+  const t = timeOf(iso); if(!t) return '';
+  const d = new Date(t), now = new Date();
+  const hm = d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const dayKey = (x)=> x.getFullYear()*10000 + x.getMonth()*100 + x.getDate();
+  const yest = new Date(now); yest.setDate(now.getDate()-1);
+  if(dayKey(d)===dayKey(now)) return `aujourd'hui ${hm}`;
+  if(dayKey(d)===dayKey(yest)) return `hier ${hm}`;
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${hm}`;
+}
+function priceMetas(scope){
+  return scope==='crypto' ? [state.crypto.prixMeta] : [state.pea.prixMeta && state.pea.prixMeta.world, state.pea.prixMeta && state.pea.prixMeta.em];
+}
+function priceStatusText(scope){
+  if(priceRefreshing) return 'Actualisation…';
+  const metas = priceMetas(scope);
+  const known = metas.filter(Boolean);
+  if(!known.length) return 'Cours non actualisés · touche ↻';
+  const allAuto = known.length===metas.length && known.every(m=>m.src==='auto');
+  const anyAuto = known.some(m=>m.src==='auto');
+  const label = allAuto ? 'Cours automatiques' : anyAuto ? 'Cours auto + saisie manuelle' : 'Cours saisis à la main';
+  const oldest = known.reduce((a,b)=> timeOf(a.at) <= timeOf(b.at) ? a : b);
+  return `${label} · ${fmtPriceTime(oldest.at)}`;
+}
+function priceSheetInfo(key){
+  const m = state.pea.prixMeta && state.pea.prixMeta[key];
+  if(m && m.src==='auto') return `Cours automatique (${fmtPriceTime(m.at)}). Si tu saisis un prix à la main, il sera remplacé dès qu'un cours plus récent sera disponible.`;
+  if(m && m.src==='manual') return `Saisi à la main (${fmtPriceTime(m.at)}). Il sera remplacé dès qu'un cours automatique plus récent sera disponible.`;
+  return 'Un cours automatique plus récent remplacera cette saisie.';
+}
+function priceStatusRow(scope){
+  return `<div style="display:flex;align-items:center;gap:8px;margin:-2px 2px 10px">
+    <span data-price-status="${scope}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:${C.muted}">${esc(priceStatusText(scope))}</span>
+    <button data-refresh-prices title="Actualiser les cours" aria-label="Actualiser les cours" style="width:30px;height:30px;border-radius:10px;background:#1B2440;border:1px solid ${C.border};display:flex;align-items:center;justify-content:center;color:${C.muted};flex-shrink:0">${ic('refresh',14)}</button>
+  </div>`;
+}
+function updatePriceStatusUI(){
+  document.querySelectorAll('[data-price-status]').forEach(el=>{ el.textContent = priceStatusText(el.getAttribute('data-price-status')); });
+  document.querySelectorAll('[data-refresh-prices]').forEach(el=> el.classList.toggle('spin', priceRefreshing));
+}
+
+async function loadPricesFeed(){
+  const res = await fetch(`${PRICES_URL}?t=${Date.now()}`, {cache:'no-store'});
+  if(!res.ok) throw new Error('prices.json HTTP '+res.status);
+  const j = await res.json();
+  if(!j || typeof j!=='object' || !j.prices || typeof j.prices!=='object') throw new Error('prices.json invalide');
+  return j.prices;
+}
+async function loadBtcEur(feed){
+  try{
+    const res = await fetch(COINGECKO_URL, {cache:'no-store'});
+    if(res.ok){
+      const j = await res.json();
+      const p = j && j.bitcoin && j.bitcoin.eur;
+      if(isPrice(p)) return {price:p, asOf:new Date().toISOString()};
+    }
+  }catch(e){ /* on tente le secours */ }
+  const f = feed && feed.BTC;
+  if(f && isPrice(f.price) && (!f.currency || f.currency==='EUR') && timeOf(f.asOf)) return {price:f.price, asOf:f.asOf};
+  return null;
+}
+// Applique les prix reçus. Renvoie {valueChanged, metaChanged} :
+//  valueChanged = un prix a réellement changé ; metaChanged = au moins une date/source a été mise à jour.
+function applyPrices(feed, btc){
+  const out = {valueChanged:false, metaChanged:false};
+  [['world','prixActuelWManual'],['em','prixActuelEManual']].forEach(([k, field])=>{
+    const item = feed && feed[PRICE_KEYS[k]];
+    if(!item || !isPrice(item.price) || (item.currency && item.currency!=='EUR')) return;
+    const at = timeOf(item.asOf); if(!at) return;
+    const meta = state.pea.prixMeta[k];
+    if(state.pea[field]!=null && meta && at <= timeOf(meta.at)) return; // on a déjà un prix aussi récent (auto ou manuel)
+    if(state.pea[field]!==item.price) out.valueChanged = true;
+    state.pea[field] = item.price;
+    state.pea.prixMeta[k] = {src:'auto', at:item.asOf};
+    out.metaChanged = true;
+  });
+  if(btc && isPrice(btc.price)){
+    const meta = state.crypto.prixMeta;
+    if(!(state.crypto.prixActuel>0 && meta && timeOf(btc.asOf) <= timeOf(meta.at))){
+      if(state.crypto.prixActuel!==btc.price) out.valueChanged = true;
+      state.crypto.prixActuel = btc.price;
+      state.crypto.prixMeta = {src:'auto', at:btc.asOf};
+      out.metaChanged = true;
+    }
+  }
+  return out;
+}
+async function refreshPrices({silent=true}={}){
+  if(priceRefreshing) return;
+  if(silent && Date.now()-lastPriceAttempt < PRICE_MIN_INTERVAL_MS) return;
+  priceRefreshing = true; lastPriceAttempt = Date.now();
+  updatePriceStatusUI();
+  let feed = null;
+  try{ feed = await loadPricesFeed(); }catch(e){ feed = null; }
+  const btc = await loadBtcEur(feed);
+  const res = applyPrices(feed, btc);
+  priceRefreshing = false;
+  if(res.metaChanged) saveState();
+  const sheetOpen = sheetEl() && sheetEl().classList.contains('open');
+  if(res.valueChanged && !sheetOpen) render(); else updatePriceStatusUI();
+  if(!silent){
+    if(!feed && !btc) toast('Actualisation impossible — vérifie ta connexion');
+    else toast(res.valueChanged ? 'Cours actualisés' : 'Cours déjà à jour');
+  }
+}
+function initPriceRefresh(){
+  document.addEventListener('click', (e)=>{
+    const btn = e.target.closest && e.target.closest('[data-refresh-prices]');
+    if(btn){ e.preventDefault(); refreshPrices({silent:false}); }
+  });
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refreshPrices({silent:true}); });
+  window.addEventListener('online', ()=> refreshPrices({silent:true}));
+  setInterval(()=>{ if(!document.hidden) refreshPrices({silent:true}); }, 15*60*1000);
+  refreshPrices({silent:true});
+}
+
+/* ============================== INSTALLATION (PWA) ============================== */
+function registerServiceWorker(){
+  if(!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+
+/* ============================== IMPORT : restaurer depuis un fichier de sauvegarde ============================== */
+// Lit un export JSON de l'app, ou une ancienne sauvegarde HTML (données intégrées dans DEFAULT_STATE).
+function extractStateFromText(text){
+  const trimmed = text.trim();
+  if(trimmed.startsWith('{')){
+    try{ const o = JSON.parse(trimmed); return (o && o.state && !o.pea) ? o.state : o; }catch(e){ return null; }
+  }
+  const startMarker = 'const DEFAULT_STATE = {';
+  const endMarker = '\n\n/* ============================== ICÔNES DISPONIBLES POUR LES CATÉGORIES PERSONNALISÉES ============================== */';
+  const startIdx = text.indexOf(startMarker);
+  const endIdx = text.indexOf(endMarker);
+  if(startIdx===-1 || endIdx===-1) return null;
+  const jsonText = text.slice(startIdx + 'const DEFAULT_STATE = '.length, endIdx).replace(/;\s*$/,'');
+  try{ return JSON.parse(jsonText); }catch(e){ return null; }
+}
+function isValidPatrimoineState(obj){
+  return !!(obj && typeof obj==='object' && obj.pea && obj.crypto && obj.livret && obj.bricks && obj.projections);
+}
+function importDataFromFile(file){
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    const extracted = extractStateFromText(String(e.target.result||''));
+    if(!isValidPatrimoineState(extracted)){
+      toast('Fichier non reconnu — vérifie que c\'est bien une sauvegarde de l\'app');
+      return;
+    }
+    const migrated = migrateState(extracted);
+    sheetEl().innerHTML = `
+      <div class="handle"></div>
+      <h2>Importer cette sauvegarde ?</h2>
+      <p style="font-size:13.5px;color:${C.muted};margin-bottom:18px">Cela va remplacer toutes tes données actuelles par celles du fichier. Tu pourras annuler juste après si besoin.</p>
+      <div class="sheet-actions">
+        <button class="btn btn-ghost" id="cancelImportBtn">Annuler</button>
+        <button class="btn btn-primary" id="confirmImportBtn">Importer</button>
+      </div>
+    `;
+    backdropEl().classList.add('open');
+    sheetEl().classList.add('open');
+    sheetEl().style.paddingBottom = '';
+    lockBodyScroll();
+    document.getElementById('cancelImportBtn').addEventListener('click', closeSheet);
+    document.getElementById('confirmImportBtn').addEventListener('click', ()=>{
+      saveUndoSnapshot();
+      state = migrated;
+      saveState();
+      closeSheet();
+      toast('Données importées', true);
+      render(true);
+      refreshPrices({silent:true});
+    });
+  };
+  reader.onerror = ()=> toast('Erreur de lecture du fichier');
+  reader.readAsText(file);
+}
+
+let state = loadState();
+
+/* ============================== CALCULS (inchangés, validés) ============================== */
+function computePEA(pea){
+  const rows = [...pea.dca.map(r=>({...r,source:'dca'})), ...(pea.freeInvestments||[]).map(r=>({...r,source:'free'}))].sort((a,b)=> a.mois>b.mois?1:-1);
+  let cumQtyW=0,cumInvW=0,cumQtyE=0,cumInvE=0,cumInvested=0,lastPrixW=null,lastPrixE=null;
+  const enriched = rows.map(r=>{
+    const montW=(r.prixWorld||0)*(r.qteWorld||0), montE=(r.prixEM||0)*(r.qteEM||0);
+    cumQtyW+=r.qteWorld||0; cumInvW+=montW; cumQtyE+=r.qteEM||0; cumInvE+=montE; cumInvested+=montW+montE;
+    if(r.prixWorld) lastPrixW=r.prixWorld; if(r.prixEM) lastPrixE=r.prixEM;
+    const pruW = cumQtyW>0?cumInvW/cumQtyW:0, pruE = cumQtyE>0?cumInvE/cumQtyE:0;
+    const valeurCum = cumQtyW*(lastPrixW||0) + cumQtyE*(lastPrixE||0);
+    return {...r, montW, montE, cumInvested, pruW, pruE, valeurCum, benefices: valeurCum-cumInvested};
+  });
+  const prixActuelW = pea.prixActuelWManual!=null ? pea.prixActuelWManual : (lastPrixW||0);
+  const prixActuelE = pea.prixActuelEManual!=null ? pea.prixActuelEManual : (lastPrixE||0);
+  if(enriched.length){
+    const derniere = enriched[enriched.length-1];
+    derniere.valeurCum = cumQtyW*prixActuelW + cumQtyE*prixActuelE;
+    derniere.benefices = derniere.valeurCum - derniere.cumInvested;
+  }
+  const valeurW=cumQtyW*prixActuelW, valeurE=cumQtyE*prixActuelE;
+  const investiW=cumInvW, investiE=cumInvE;
+  const valeurTotale=valeurW+valeurE, investiTotal=investiW+investiE, plusValue=valeurTotale-investiTotal;
+  const geoW = state.referenceData.worldCountries.map(c=>({...c,valeur:c.w*valeurW}));
+  const geoE = state.referenceData.emCountries.map(c=>({...c,valeur:c.w*valeurE}));
+  const allGeo=[...geoW,...geoE];
+  const byCountry={}; allGeo.forEach(g=>{byCountry[g.name]=(byCountry[g.name]||0)+g.valeur;});
+  const byRegion={}; allGeo.forEach(g=>{byRegion[g.region]=(byRegion[g.region]||0)+g.valeur;});
+  const sectW = state.referenceData.worldSectors.map(({name,w})=>({name,valeur:w*valeurW}));
+  const sectE = state.referenceData.emSectors.map(({name,w})=>({name,valeur:w*valeurE}));
+  const bySector={}; [...sectW,...sectE].forEach(s=>{bySector[s.name]=(bySector[s.name]||0)+s.valeur;});
+  return {enriched,valeurW,valeurE,investiW,investiE,valeurTotale,investiTotal,plusValue,prixActuelW,prixActuelE,
+    perf: investiTotal>0?plusValue/investiTotal:0, byCountry, byRegion, bySector};
+}
+function computeCrypto(crypto){
+  const prixActuel = crypto.prixActuel || 0;
+  let investi=0, valeur=0;
+  crypto.positions.forEach(p=>{ investi+=(p.qte||0)*(p.prixAchat||0); valeur+=(p.qte||0)*prixActuel; });
+  return {investi, valeur, prixActuel, plusValue: valeur-investi, perf: investi>0?(valeur-investi)/investi:0};
+}
+function computeLivret(livret){
+  let montant=0, interets=0;
+  livret.accounts.forEach(a=>{ montant+=a.montant||0; interets+=(a.montant||0)*(a.taux||0); });
+  return {montant, interets, tauxMoyen: montant>0?interets/montant:0};
+}
+function computeBricks(bricks){
+  const rows=[...bricks.entries].sort((a,b)=> a.mois>b.mois?1:-1);
+  const capitalADate = rows.length? rows[rows.length-1].capitalADate : bricks.capitalInitial;
+  const beneficesCumules = rows.reduce((s,r)=>s+(r.benefices||0),0);
+  const dernierMoisBenefice = rows.length? (rows[rows.length-1].benefices||0) : 0;
+  return {capitalADate, beneficesCumules, dernierMoisBenefice, rows,
+    perf: bricks.capitalInitial>0? (capitalADate-bricks.capitalInitial)/bricks.capitalInitial : 0};
+}
+// même logique que computeBricks : réutilisée pour toute catégorie personnalisée (SCPI, assurance vie...)
+const computeCustomAsset = computeBricks;
+function getCalc(){
+  return {
+    peaC: computePEA(state.pea), cryptoC: computeCrypto(state.crypto),
+    livretC: computeLivret(state.livret), bricksC: computeBricks(state.bricks),
+    customC: Object.fromEntries(state.customAssets.map(a=>[a.id, computeCustomAsset(a)])),
+  };
+}
+
+/* ============================== TOAST ============================== */
+let toastTimer=null;
+let undoSnapshot = null;
+function saveUndoSnapshot(){
+  undoSnapshot = JSON.stringify(state);
+}
+function performUndo(){
+  if(!undoSnapshot) return;
+  state = JSON.parse(undoSnapshot);
+  undoSnapshot = null;
+  saveState();
+  document.getElementById('toast').classList.remove('show');
+  render();
+}
+function toast(msg, withUndo){
+  const t = document.getElementById('toast');
+  t.innerHTML = `<span class="txt">${esc(msg)}</span>${withUndo?`<button id="toastUndoBtn" style="margin-left:12px;flex-shrink:0;color:#8FB4FF;font-weight:800;text-decoration:underline;text-underline-offset:2px">Annuler</button>`:''}`;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.classList.remove('show'); undoSnapshot=null; }, withUndo?4500:1800);
+  if(withUndo){
+    document.getElementById('toastUndoBtn').addEventListener('click', performUndo);
+  }
+}
+
+/* ============================== BOTTOM SHEET (formulaires d'ajout/édition) ============================== */
+const sheetEl = () => document.getElementById('sheet');
+const backdropEl = () => document.getElementById('sheetBackdrop');
+let sheetOnSave=null, sheetOnDelete=null;
+
+let savedScrollY = 0;
+let bodyScrollLocked = false;
+function lockBodyScroll(){
+  if(bodyScrollLocked) return; // évite d'écraser la position sauvegardée si déjà verrouillé (ex. sheet réouvert plusieurs fois de suite)
+  savedScrollY = window.scrollY;
+  bodyScrollLocked = true;
+  document.body.style.position = 'fixed';
+  document.body.style.top = `-${savedScrollY}px`;
+  document.body.style.left = '0';
+  document.body.style.right = '0';
+}
+function unlockBodyScroll(){
+  bodyScrollLocked = false;
+  document.body.style.position = '';
+  document.body.style.top = '';
+  document.body.style.left = '';
+  document.body.style.right = '';
+  window.scrollTo(0, savedScrollY);
+}
+function openSheet({title, fields, values, onSave, onDelete, info}){
+  sheetOnSave = onSave; sheetOnDelete = onDelete;
+  const body = `
+    <div class="handle"></div>
+    <h2>${esc(title)}</h2>
+    ${info?`<div style="background:${C.indigoL};color:${C.indigo};border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;margin-bottom:14px">${info}</div>`:''}
+    ${fields.map(f=>{
+      if(f.row){
+        return `<div class="field-row">${f.row.map(rf=>fieldHTML(rf, values)).join('')}</div>`;
+      }
+      return fieldHTML(f, values);
+    }).join('')}
+    <div class="sheet-actions">
+      ${onDelete?`<button class="btn btn-danger" id="sheetDeleteBtn">Supprimer</button>`:''}
+      <button class="btn btn-primary" id="sheetSaveBtn">Enregistrer</button>
+    </div>
+  `;
+  sheetEl().innerHTML = body;
+  backdropEl().classList.add('open');
+  sheetEl().classList.add('open');
+  sheetEl().style.paddingBottom = '';
+  lockBodyScroll();
+
+  document.getElementById('sheetSaveBtn').addEventListener('click', ()=>{
+    const out = {};
+    fields.flatMap(f=>f.row?f.row:[f]).forEach(f=>{
+      const el = document.getElementById('sf_'+f.key);
+      if(!el) return;
+      if(f.type==='percent'){
+        const currentDisplayed = el.value===''?null:parseFloat(el.value);
+        const originalVal = values ? values[f.key] : undefined;
+        const originalRounded = (originalVal!=null && originalVal!=='') ? Math.round(originalVal*10000)/100 : null;
+        // Champ non modifié (même valeur affichée qu'à l'ouverture) : on garde la précision complète d'origine
+        out[f.key] = (originalVal!=null && originalRounded===currentDisplayed) ? originalVal : (currentDisplayed===null?null:currentDisplayed/100);
+      } else {
+        out[f.key] = f.type==='number' ? (el.value===''?null:parseFloat(el.value)) : el.value;
+      }
+    });
+    const result = sheetOnSave ? sheetOnSave(out) : undefined;
+    if(result !== false) closeSheet();
+  });
+  if(onDelete){
+    document.getElementById('sheetDeleteBtn').addEventListener('click', ()=>{
+      if(sheetOnDelete) sheetOnDelete();
+      closeSheet();
+    });
+  }
+}
+function fieldHTML(f, values){
+  const val = values && values[f.key]!==undefined && values[f.key]!==null ? values[f.key] : (f.default!==undefined?f.default:'');
+  if(f.type==='select'){
+    const renderOpts = (opts)=> opts.map(o=>`<option value="${esc(o.value)}" ${String(o.value)===String(val)?'selected':''}>${esc(o.label)}</option>`).join('');
+    const body = f.options.some(o=>o.group)
+      ? f.options.map(g=>`<optgroup label="${esc(g.group)}">${renderOpts(g.items)}</optgroup>`).join('')
+      : renderOpts(f.options);
+    return `<div class="field"><label>${esc(f.label)}</label><select id="sf_${f.key}">${body}</select></div>`;
+  }
+  if(f.type==='percent'){
+    const pctVal = (val===''||val===null||val===undefined) ? '' : Math.round(val*10000)/100;
+    return `<div class="field"><label>${esc(f.label)}</label>
+      <div style="position:relative">
+        <input id="sf_${f.key}" type="number" step="0.01" placeholder="${esc(f.placeholder||'')}" value="${esc(pctVal)}" style="padding-right:34px">
+        <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:700;color:${C.muted};pointer-events:none">%</span>
+      </div>
+    </div>`;
+  }
+  return `<div class="field"><label>${esc(f.label)}</label>
+    <input id="sf_${f.key}" type="${f.type||'text'}" step="${f.step||'any'}" placeholder="${esc(f.placeholder||'')}" value="${esc(val)}">
+  </div>`;
+}
+function closeSheet(){
+  backdropEl().classList.remove('open');
+  sheetEl().classList.remove('open');
+  sheetEl().style.paddingBottom = '';
+  unlockBodyScroll();
+}
+document.getElementById('sheetBackdrop').addEventListener('click', closeSheet);
+
+// Corrige le décalage du panneau lorsque le clavier mobile apparaît (position:fixed + clavier = comportement incohérent sur mobile)
+// Seuil de 80px pour ignorer les petites variations dues à la barre d'adresse du navigateur (pas un vrai clavier)
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', ()=>{
+    const sheet = sheetEl();
+    if(sheet.classList.contains('open')){
+      const kbOffset = Math.max(0, window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop);
+      sheet.style.paddingBottom = kbOffset>80 ? `${24+kbOffset}px` : '';
+    }
+  });
+}
+
+/* ============================== COMPOSANTS DE RENDU ============================== */
+function heroCard(label, value, deltaText, deltaPositive){
+  return `<div class="hero">
+    <div class="lbl">${esc(label)}</div>
+    <div class="val">${esc(value)}</div>
+    ${deltaText?`<div class="delta ${deltaPositive?'pos':'neg'}">${deltaPositive?'▲':'▼'} ${esc(deltaText)}</div>`:''}
+  </div>`;
+}
+function statPill(label, value, color, isPerf){
+  return `<div class="stat-pill">
+    <div class="l" style="color:${C.muted};display:flex;align-items:center;gap:4px">
+      ${isPerf?'':`<span style="width:6px;height:6px;border-radius:99px;background:${color};flex-shrink:0"></span>`}${esc(label)}
+    </div>
+    <div class="v" style="color:${isPerf?color:C.ink}">${esc(value)}</div>
+  </div>`;
+}
+function sectionTitle(text, color, actionId){
+  return `<div class="section-title" style="${actionId?'justify-content:space-between':''}">
+    <span style="display:flex;align-items:center;gap:8px">${color?`<span class="dot" style="background:${color}"></span>`:''}${esc(text)}</span>
+    ${actionId?`<button id="${actionId}" style="width:26px;height:26px;border-radius:9px;background:${C.card};border:1px solid ${C.border};display:flex;align-items:center;justify-content:center;color:${C.muted};text-transform:none;letter-spacing:normal">${ic('pencil',13)}</button>`:''}
+  </div>`;
+}
+function rowItem({icon, iconBg, iconColor, title, subtitle, value, valueSub, valueColor, onClick, chevron}){
+  return `<button class="row-item" data-rowclick="${onClick}">
+    <div class="ic" style="background:${iconBg};color:${iconColor}">${icon}</div>
+    <div class="mid"><div class="t1">${esc(title)}</div>${subtitle?`<div class="t2">${esc(subtitle)}</div>`:''}</div>
+    <div class="right"><div class="v1">${esc(value)}</div>${valueSub?`<div class="v2" style="color:${valueColor||C.muted}">${esc(valueSub)}</div>`:''}</div>
+    ${chevron!==undefined?`<div style="width:34px;flex-shrink:0;display:flex;justify-content:flex-end;color:${C.muted};${chevron?`transform:rotate(${chevron==='open'?90:0}deg);transition:transform .2s`:''}">${ic('chevron',17)}</div>`:''}
+  </button>`;
+}
+function emptyState(icon, title, sub){
+  return `<div class="empty"><div class="e-ic">${icon}</div><div class="e-t">${esc(title)}</div><div class="e-s">${esc(sub)}</div></div>`;
+}
+function barRow(label, value, total, color){
+  const pct = total>0 ? value/total : 0;
+  return `<div class="bar-row"><div class="lbl">${esc(label)}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,pct*100)}%;background:${color}"></div></div><div class="pct">${fmtPct(pct)}</div></div>`;
+}
+function ringGaugeSVG(percent, size=176){
+  const clamped = Math.min(percent,1), overflow = Math.max(percent-1,0);
+  const stroke=15, r=(size-stroke)/2, circ=2*Math.PI*r;
+  const r2 = r-stroke-5, circ2 = 2*Math.PI*r2;
+  return `<div style="position:relative;width:${size}px;height:${size}px">
+    <svg width="${size}" height="${size}" style="transform:rotate(-90deg)">
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#232C48" stroke-width="${stroke}"/>
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${C.mint}" stroke-width="${stroke}"
+        stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-clamped)}" stroke-linecap="round" style="transition:stroke-dashoffset .7s cubic-bezier(.32,.72,0,1)"/>
+      ${overflow>0?`<circle cx="${size/2}" cy="${size/2}" r="${r2}" fill="none" stroke="${C.amber}" stroke-width="6"
+        stroke-dasharray="${circ2}" stroke-dashoffset="${circ2*(1-Math.min(overflow,1))}" stroke-linecap="round"/>`:''}
+    </svg>
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div style="font-size:28px;font-weight:800;color:${C.ink};letter-spacing:-.02em">${fmtPct(percent,0)}</div>
+      <div style="font-size:11.5px;font-weight:600;color:${C.muted}">de l'objectif</div>
+    </div>
+  </div>`;
+}
+
+/* ============================== GRAPHIQUES (SVG natif, zéro dépendance externe) ============================== */
+function svgLegend(items){
+  return `<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px">
+    ${items.map(it=>`<div style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:${C.ink}">
+      <span style="width:8px;height:8px;border-radius:99px;background:${it.color};flex-shrink:0"></span>${esc(it.label)}
+    </div>`).join('')}
+  </div>`;
+}
+
+function svgSingleStackedBar(data, grandTotal){
+  const sumShown = data.reduce((s,d)=>s+Math.max(d.value,0),0);
+  const total = (grandTotal!==undefined && grandTotal>0) ? grandTotal : (sumShown || 1);
+  let cursor = 0;
+  const segs = data.map(d=>{
+    const pct = Math.max(d.value,0)/total;
+    const left = cursor;
+    cursor += pct*100;
+    return `<div style="position:absolute;left:${left.toFixed(2)}%;width:${(pct*100).toFixed(2)}%;height:100%;background:${d.color}"></div>`;
+  }).join('');
+  const legend = data.map(d=>{
+    const pct = Math.max(d.value,0)/total;
+    return `<div style="display:flex;align-items:center;gap:7px">
+      <span style="width:9px;height:9px;border-radius:99px;background:${d.color};flex-shrink:0"></span>
+      <span style="font-size:13px;font-weight:700;color:${C.ink};flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.label)}</span>
+      <span style="font-size:13px;font-weight:800;color:${C.ink}">${fmtPct(pct)}</span>
+    </div>`;
+  }).join('');
+  return `
+    <div style="position:relative;width:100%;height:16px;border-radius:99px;overflow:hidden;background:#232C48">${segs}</div>
+    <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px">${legend}</div>
+    ${total>sumShown+0.01?`<div class="note" style="margin-top:10px;padding:0 2px">${ic('info',13)} ${fmtEUR(total-sumShown,0)} en catégories masquées, non détaillées ci-dessus.</div>`:''}
+  `;
+}
+
+function niceMax(v){
+  if(v<=0) return 1;
+  const mag = Math.pow(10, Math.floor(Math.log10(v)));
+  const norm = v/mag;
+  let n;
+  if(norm<=1) n=1; else if(norm<=2) n=2; else if(norm<=5) n=5; else n=10;
+  return n*mag;
+}
+
+function pickLabelIndices(n, maxLabels){
+  if(n<=1) return [0];
+  if(n<=maxLabels) return Array.from({length:n}, (_,i)=>i);
+  const idx = [];
+  for(let k=0;k<maxLabels;k++) idx.push(Math.round(k*(n-1)/(maxLabels-1)));
+  return [...new Set(idx)];
+}
+function pickYearLabelIndices(currentYear, horizon){
+  const idx = [0];
+  for(let i=1;i<=horizon;i++){ if((currentYear+i)%5===0) idx.push(i); }
+  if(idx[idx.length-1] !== horizon && horizon-idx[idx.length-1] >= 3) idx.push(horizon);
+  return idx;
+}
+function svgLineChart(labels, datasets, opts={}){
+  const w = 320, h = opts.height || 190;
+  const padL = 46, padR = 10, padT = 12, padB = 22;
+  const allValues = datasets.flatMap(d=>d.data).concat([0]);
+  const maxRaw = Math.max(...allValues);
+  const minRaw = Math.min(...allValues, 0);
+  const maxV = niceMax(maxRaw);
+  const minV = minRaw < 0 ? -niceMax(-minRaw) : 0;
+  const range = (maxV-minV) || 1;
+  const plotW = w-padL-padR, plotH = h-padT-padB;
+  const n = labels.length;
+  const xStep = n>1 ? plotW/(n-1) : 0;
+  const yFor = (v)=> padT + plotH - ((v-minV)/range)*plotH;
+  const xFor = (i)=> padL + i*xStep;
+
+  const grid = [0,0.25,0.5,0.75,1].map(f=>{
+    const y = padT + plotH*f;
+    const val = maxV - f*range;
+    return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w-padR}" y2="${y.toFixed(1)}" stroke="#232C48" stroke-width="1"/>
+      <text x="${padL-6}" y="${(y+3).toFixed(1)}" font-size="8.5" fill="${C.muted}" text-anchor="end">${fmtEURShort(val)}</text>`;
+  }).join('');
+
+  const lines = datasets.map(ds=>{
+    const pts = ds.data.map((v,i)=> `${xFor(i).toFixed(1)},${yFor(v).toFixed(1)}`).join(' ');
+    return `<polyline points="${pts}" fill="none" stroke="${ds.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }).join('');
+
+  let marker = '';
+  if(opts.highlightIndex!==undefined && opts.highlightIndex!==null && opts.highlightIndex>=0 && opts.highlightIndex<n){
+    const hx = xFor(opts.highlightIndex);
+    const dots = datasets.map(ds=> `<circle cx="${hx.toFixed(1)}" cy="${yFor(ds.data[opts.highlightIndex]).toFixed(1)}" r="3.5" fill="${ds.color}" stroke="#fff" stroke-width="1.5"/>`).join('');
+    marker = `<line x1="${hx.toFixed(1)}" y1="${padT}" x2="${hx.toFixed(1)}" y2="${padT+plotH}" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".45"/>${dots}`;
+  }
+
+  const maxLabels = 5;
+  const labelIdx = opts.labelIndices || pickLabelIndices(n, maxLabels);
+  const xLabels = labelIdx.map(i=> `<text x="${xFor(i).toFixed(1)}" y="${h-6}" font-size="8.5" fill="${C.muted}" text-anchor="middle">${esc(labels[i])}</text>`).join('');
+
+  return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}${lines}${marker}${xLabels}</svg>
+    ${svgLegend(datasets.map(d=>({label:d.label, color:d.color})))}`;
+}
+
+function svgStackedBar(labels, datasets, opts={}){
+  const w = 320, h = opts.height || 220;
+  const hasHighlight = opts.highlightIndex!==undefined && opts.highlightIndex!==null && opts.highlightIndex>=0 && opts.highlightIndex<labels.length;
+  const padL = 46, padR = 10, padT = hasHighlight ? 26 : 12, padB = 26;
+  const plotW = w-padL-padR, plotH = h-padT-padB;
+  const totals = labels.map((_,i)=> datasets.reduce((s,ds)=>s+Math.max(ds.data[i],0),0));
+  const maxV = niceMax(Math.max(...totals,1));
+  const n = labels.length;
+  const gap = plotW/n;
+  const barW = Math.min(gap*0.55, 26);
+
+  const grid = [0,0.25,0.5,0.75,1].map(f=>{
+    const y = padT + plotH*(1-f);
+    const val = maxV*f;
+    return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w-padR}" y2="${y.toFixed(1)}" stroke="#232C48" stroke-width="1"/>
+      <text x="${padL-6}" y="${(y+3).toFixed(1)}" font-size="8.5" fill="${C.muted}" text-anchor="end">${fmtEURShort(val)}</text>`;
+  }).join('');
+
+  const bars = labels.map((l,i)=>{
+    let yCursor = padT+plotH;
+    const x = padL + i*gap + (gap-barW)/2;
+    const isHi = hasHighlight && i===opts.highlightIndex;
+    return datasets.map(ds=>{
+      const v = Math.max(ds.data[i],0);
+      const segH = (v/maxV)*plotH;
+      yCursor -= segH;
+      return `<rect x="${x.toFixed(1)}" y="${yCursor.toFixed(1)}" width="${barW.toFixed(1)}" height="${segH.toFixed(1)}" fill="${ds.color}" rx="2" opacity="${hasHighlight&&!isHi?0.35:1}"/>`;
+    }).join('');
+  }).join('');
+
+  let highlightBits = '';
+  if(hasHighlight){
+    const hi = opts.highlightIndex;
+    const vals = datasets.map(ds=> Math.max(ds.data[hi],0));
+    const parts = datasets.map((ds,di)=> `${esc(ds.label)} ${fmtEURShort(vals[di])}`).join('   •   ');
+    highlightBits = `<text x="${(padL+plotW/2).toFixed(1)}" y="12" font-size="8.5" font-weight="700" fill="${C.ink}" text-anchor="middle">${parts}</text>`;
+  }
+
+  const maxLabels = 6;
+  const labelIdx = opts.labelIndices || pickLabelIndices(n, maxLabels);
+  const xLabels = labelIdx.map(i=> `<text x="${(padL+i*gap+gap/2).toFixed(1)}" y="${h-8}" font-size="8.5" fill="${hasHighlight&&i===opts.highlightIndex?C.ink:C.muted}" font-weight="${hasHighlight&&i===opts.highlightIndex?800:400}" text-anchor="middle">${esc(labels[i])}</text>`).join('');
+
+  return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}${bars}${xLabels}${highlightBits}</svg>
+    ${svgLegend(datasets.map(d=>({label:d.label, color:d.color})))}`;
+}
+
+/* ============================== PAGE : ACCUEIL ============================== */
+function classContribution(cls, period){
+  const now = new Date();
+  const curYM = now.toISOString().slice(0,7);
+  const curY = String(now.getFullYear());
+  const inPeriod = (mois)=> period==='month' ? mois===curYM : period==='year' ? mois.slice(0,4)===curY : true;
+  const inPeriodDate = (d)=> { if(!d) return false; return period==='month' ? d.slice(0,7)===curYM : period==='year' ? d.slice(0,4)===curY : true; };
+  if(cls==='PEA'){
+    const allPea = [...state.pea.dca, ...(state.pea.freeInvestments||[])];
+    return allPea.reduce((s,r)=> inPeriod(r.mois) ? s+(r.prixWorld||0)*(r.qteWorld||0)+(r.prixEM||0)*(r.qteEM||0) : s, 0);
+  }
+  if(cls==='World') return [...state.pea.dca, ...(state.pea.freeInvestments||[])].reduce((s,r)=> inPeriod(r.mois) ? s+(r.prixWorld||0)*(r.qteWorld||0) : s, 0);
+  if(cls==='Émergents') return [...state.pea.dca, ...(state.pea.freeInvestments||[])].reduce((s,r)=> inPeriod(r.mois) ? s+(r.prixEM||0)*(r.qteEM||0) : s, 0);
+  if(cls==='Crypto') return state.crypto.positions.reduce((s,p)=> inPeriodDate(p.date) ? s+(p.qte||0)*(p.prixAchat||0) : s, 0);
+  if(cls==='Bricks') return state.bricks.entries.reduce((s,r)=> inPeriod(r.mois) ? s+(r.benefices||0) : s, 0);
+  const custom = state.customAssets.find(a=>a.name===cls);
+  if(custom) return custom.entries.reduce((s,r)=> inPeriod(r.mois) ? s+(r.benefices||0) : s, 0);
+  return 0; // Livrets : pas de suivi périodique des versements
+}
+function periodContribution(period){
+  const map = {PEA:'pea', Crypto:'crypto', Bricks:'bricks', Livrets:'livret'};
+  return Object.keys(map).filter(c=> !state.hiddenClasses.includes(map[c])).reduce((s,c)=> s+classContribution(c,period), 0);
+}
+// Croissance réelle du portefeuille sur la période : plus-value générée par ce qui a été
+// acheté/versé pendant la période (prix actuel vs prix payé), pas juste le montant versé.
+function periodGain(period){
+  const now = new Date();
+  const curYM = now.toISOString().slice(0,7);
+  const curY = String(now.getFullYear());
+  const inPeriod = (mois)=> period==='month' ? mois===curYM : period==='year' ? mois.slice(0,4)===curY : true;
+  const inPeriodDate = (d)=> { if(!d) return false; return period==='month' ? d.slice(0,7)===curYM : period==='year' ? d.slice(0,4)===curY : true; };
+  const peaC = computePEA(state.pea);
+  let gain = 0;
+  if(!state.hiddenClasses.includes('pea')){
+    [...state.pea.dca, ...(state.pea.freeInvestments||[])].forEach(r=>{
+      if(!inPeriod(r.mois)) return;
+      if(r.qteWorld) gain += (peaC.prixActuelW - (r.prixWorld||0)) * r.qteWorld;
+      if(r.qteEM) gain += (peaC.prixActuelE - (r.prixEM||0)) * r.qteEM;
+    });
+  }
+  if(!state.hiddenClasses.includes('crypto')){
+    state.crypto.positions.forEach(p=>{
+      if(inPeriodDate(p.date)) gain += ((state.crypto.prixActuel||0) - (p.prixAchat||0)) * (p.qte||0);
+    });
+  }
+  if(!state.hiddenClasses.includes('bricks')){
+    state.bricks.entries.forEach(r=>{ if(inPeriod(r.mois)) gain += r.benefices||0; });
+  }
+  state.customAssets.forEach(a=>{
+    a.entries.forEach(r=>{ if(inPeriod(r.mois)) gain += r.benefices||0; });
+  });
+  return gain;
+}
+// Gain par classe sur une période donnée (même logique que periodGain, mais pour une seule classe)
+function classGain(cls, period){
+  const now = new Date();
+  const curYM = now.toISOString().slice(0,7);
+  const curY = String(now.getFullYear());
+  const inPeriod = (mois)=> period==='month' ? mois===curYM : period==='year' ? mois.slice(0,4)===curY : true;
+  const inPeriodDate = (d)=> { if(!d) return false; return period==='month' ? d.slice(0,7)===curYM : period==='year' ? d.slice(0,4)===curY : true; };
+  if(cls==='PEA'){
+    const peaC = computePEA(state.pea);
+    let gain = 0;
+    [...state.pea.dca, ...(state.pea.freeInvestments||[])].forEach(r=>{
+      if(!inPeriod(r.mois)) return;
+      if(r.qteWorld) gain += (peaC.prixActuelW - (r.prixWorld||0)) * r.qteWorld;
+      if(r.qteEM) gain += (peaC.prixActuelE - (r.prixEM||0)) * r.qteEM;
+    });
+    return gain;
+  }
+  if(cls==='World'){
+    const peaC = computePEA(state.pea);
+    let gain = 0;
+    [...state.pea.dca, ...(state.pea.freeInvestments||[])].forEach(r=>{
+      if(inPeriod(r.mois) && r.qteWorld) gain += (peaC.prixActuelW - (r.prixWorld||0)) * r.qteWorld;
+    });
+    return gain;
+  }
+  if(cls==='Émergents'){
+    const peaC = computePEA(state.pea);
+    let gain = 0;
+    [...state.pea.dca, ...(state.pea.freeInvestments||[])].forEach(r=>{
+      if(inPeriod(r.mois) && r.qteEM) gain += (peaC.prixActuelE - (r.prixEM||0)) * r.qteEM;
+    });
+    return gain;
+  }
+  if(cls==='Crypto') return state.crypto.positions.reduce((s,p)=> inPeriodDate(p.date) ? s+((state.crypto.prixActuel||0)-(p.prixAchat||0))*(p.qte||0) : s, 0);
+  if(cls==='Bricks') return state.bricks.entries.reduce((s,r)=> inPeriod(r.mois) ? s+(r.benefices||0) : s, 0);
+  const custom = state.customAssets.find(a=>a.name===cls);
+  if(custom) return custom.entries.reduce((s,r)=> inPeriod(r.mois) ? s+(r.benefices||0) : s, 0);
+  return 0; // Livrets : pas de suivi périodique
+}
+let heroPeriod = 'total';
+let accueilPctToggle = new Set();
+const HERO_PERIODS = [{key:'total', label:'Total'}, {key:'year', label:'Cette année'}, {key:'month', label:'Ce mois-ci'}];
+
+// Calcule, pour chaque classe ayant un objectif défini, le montant à investir pour retrouver
+// exactement les pourcentages cibles — sans jamais retirer d'argent des classes déjà en avance.
+function computeRebalancing(allocation, targets){
+  const keys = Object.keys(targets).filter(k=> targets[k]>0 && allocation.find(a=>a.key===k));
+  if(keys.length===0) return null;
+  const totalValue = allocation.reduce((s,a)=>s+a.valeur,0);
+  let vPrime = totalValue;
+  keys.forEach(k=>{
+    const a = allocation.find(x=>x.key===k);
+    const ratio = a.valeur / targets[k];
+    if(ratio > vPrime) vPrime = ratio;
+  });
+  const rows = keys.map(k=>{
+    const a = allocation.find(x=>x.key===k);
+    const cibleValeur = targets[k]*vPrime;
+    const aInvestir = Math.max(0, cibleValeur - a.valeur);
+    return {key:k, name:a.name, actuelPct: totalValue>0?a.valeur/totalValue:0, ciblePct: targets[k], valeurActuelle:a.valeur, aInvestir};
+  }).sort((a,b)=> b.aInvestir - a.aInvestir);
+  const totalAInvestir = rows.reduce((s,r)=>s+r.aInvestir,0);
+  return {rows, totalAInvestir, vPrime, totalValue};
+}
+// Répartit un montant fixe à investir (ex. 5000€) entre les classes cibles, en respectant les objectifs :
+// priorité aux classes sous-pondérées (comble leur écart en premier), puis le surplus éventuel
+// est réparti selon les pourcentages cibles pour garder l'équilibre atteint.
+function computeInvestmentSplit(allocation, targets, budget){
+  const rebal = computeRebalancing(allocation, targets);
+  if(!rebal || budget<=0) return null;
+  let rows;
+  if(budget <= rebal.totalAInvestir){
+    const ratio = rebal.totalAInvestir>0 ? budget/rebal.totalAInvestir : 0;
+    rows = rebal.rows.map(r=>({key:r.key, name:r.name, montant: r.aInvestir*ratio}));
+  } else {
+    const surplus = budget - rebal.totalAInvestir;
+    rows = rebal.rows.map(r=>({key:r.key, name:r.name, montant: r.aInvestir + surplus*(targets[r.key]||0)}));
+  }
+  return rows.filter(r=>r.montant>0.5).sort((a,b)=>b.montant-a.montant);
+}
+function openAllocationTargetsSheet(allocation){
+  const totalValue = allocation.reduce((s,a)=>s+a.valeur,0);
+  const fields = allocation.map((a,i)=>({key:`t${i}`, label:a.name, type:'percent'}));
+  const values = {};
+  allocation.forEach((a,i)=>{
+    const existing = state.allocationTargets[a.key];
+    values[`t${i}`] = existing!=null ? existing : (totalValue>0 ? a.valeur/totalValue : 0);
+  });
+  openSheet({
+    title:'Objectifs de répartition',
+    info:'La somme des pourcentages doit faire 100%.',
+    fields,
+    values,
+    onSave:(v)=>{
+      const sum = allocation.reduce((s,a,i)=> s+(v[`t${i}`]||0), 0);
+      if(Math.abs(sum-1) > 0.015){
+        toast(`La somme fait ${fmtPct(sum)}, il faut 100%`);
+        return false;
+      }
+      saveUndoSnapshot();
+      const targets = {};
+      allocation.forEach((a,i)=>{ targets[a.key] = v[`t${i}`]||0; });
+      state.allocationTargets = targets;
+      saveState();
+      toast('Objectifs enregistrés', true);
+      render();
+    }
+  });
+}
+
+function buildInvestAllocation(calc){
+  const {peaC, cryptoC} = calc;
+  return [
+    ...(!state.hiddenClasses.includes('pea') ? [
+      {key:'World', name:"World", investi:peaC.investiW, valeur:peaC.valeurW, plusValue:peaC.valeurW-peaC.investiW, perf: peaC.investiW>0?(peaC.valeurW-peaC.investiW)/peaC.investiW:0, icon:ic('world',16), iconBg:C.indigoL, iconColor:C.indigo},
+      {key:'Émergents', name:"Émergents", investi:peaC.investiE, valeur:peaC.valeurE, plusValue:peaC.valeurE-peaC.investiE, perf: peaC.investiE>0?(peaC.valeurE-peaC.investiE)/peaC.investiE:0, icon:ic('world',16), iconBg:C.skyL, iconColor:C.sky},
+    ] : []),
+    ...(!state.hiddenClasses.includes('crypto') ? [
+      {key:'Crypto', name:"Crypto", investi:cryptoC.investi, valeur:cryptoC.valeur, plusValue:cryptoC.plusValue, perf:cryptoC.perf, icon:btcIcon(34), iconBg:'transparent', iconColor:C.coral},
+    ] : []),
+    ...state.customAssets.map(a=>({
+      key:a.name, name:a.name, investi:a.capitalInitial, valeur:calc.customC[a.id].capitalADate,
+      plusValue:calc.customC[a.id].beneficesCumules, perf:calc.customC[a.id].perf,
+      icon:`<span style="font-size:15px">${a.icon||'🏢'}</span>`, iconBg:a.color+'22', iconColor:a.color,
+    })),
+  ].filter(a=> a.valeur>0 || a.investi>0).sort((a,b)=> b.valeur - a.valeur);
+}
+function openSplitInvestSheet(calc){
+  const investAllocation = buildInvestAllocation(calc);
+  if(!Object.keys(state.allocationTargets||{}).length){
+    toast('Configure d\'abord tes objectifs de répartition, sur Vue globale');
+    return;
+  }
+  openSheet({
+    title:'Répartir un investissement',
+    info:'Indique le montant que tu veux investir, il sera réparti selon tes objectifs de répartition.',
+    fields:[{key:'budget', label:'Montant à investir (€)', type:'number'}],
+    values:{},
+    onSave:(v)=>{
+      const budget = v.budget||0;
+      if(budget<=0){ toast('Merci de saisir un montant valide'); return false; }
+      const split = computeInvestmentSplit(investAllocation, state.allocationTargets, budget);
+      sheetEl().innerHTML = `
+        <div class="handle"></div>
+        <h2>Répartition de ${fmtEUR(budget,0)}</h2>
+        <div class="list" style="margin-bottom:16px">
+          ${split.map(r=>{
+            const prixRef = r.key==='World' ? calc.peaC.prixActuelW : r.key==='Émergents' ? calc.peaC.prixActuelE : null;
+            const parts = prixRef>0 ? r.montant/prixRef : null;
+            return `
+            <div style="padding:10px 0;border-bottom:1px solid ${C.border}">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-weight:700;font-size:14px">${esc(r.name)}</span>
+                <span style="font-weight:800;font-size:16px;color:${C.violet}">${fmtEUR(r.montant,0)}</span>
+              </div>
+              ${parts!=null ? `<div style="font-size:12px;color:${C.muted};margin-top:2px">≈ ${parts.toFixed(2)} parts au prix actuel (${prixRef.toFixed(3)} €)</div>` : ''}
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="sheet-actions"><button class="btn btn-primary" id="closeSplitBtn">Fermer</button></div>
+      `;
+      document.getElementById('closeSplitBtn').addEventListener('click', closeSheet);
+      return false; // ne ferme pas automatiquement, on vient de remplacer le contenu par le résultat
+    }
+  });
+}
+
+function renderAccueil(calc){
+  const {peaC,cryptoC,livretC,bricksC} = calc;
+  const showPeaT = !state.hiddenClasses.includes('pea');
+  const showCryptoT = !state.hiddenClasses.includes('crypto');
+  const showLivretT = !state.hiddenClasses.includes('livret');
+  const showBricksT = !state.hiddenClasses.includes('bricks');
+  const valeurTotale = (showPeaT?peaC.valeurTotale:0) + (showCryptoT?cryptoC.valeur:0) + (showLivretT?livretC.montant:0) + (showBricksT?bricksC.capitalADate:0)
+    + state.customAssets.reduce((s,a)=> s+calc.customC[a.id].capitalADate, 0);
+  const investiTotal = (showPeaT?peaC.investiTotal:0) + (showCryptoT?cryptoC.investi:0) + (showLivretT?livretC.montant:0) + (showBricksT?state.bricks.capitalInitial:0)
+    + state.customAssets.reduce((s,a)=> s+a.capitalInitial, 0);
+  const investiHorsLivret = (showPeaT?peaC.investiTotal:0)+(showCryptoT?cryptoC.investi:0)+(showBricksT?state.bricks.capitalInitial:0)
+    + state.customAssets.reduce((s,a)=> s+a.capitalInitial, 0);
+  const plusValue = (showPeaT?peaC.plusValue:0) + (showCryptoT?cryptoC.plusValue:0) + (showBricksT?bricksC.beneficesCumules:0)
+    + state.customAssets.reduce((s,a)=> s+calc.customC[a.id].beneficesCumules, 0);
+  const perf = investiHorsLivret>0 ? plusValue/investiHorsLivret : 0;
+  const allocation = [
+    {key:'pea', name:"PEA", investi:peaC.investiTotal, valeur:peaC.valeurTotale, plusValue:peaC.plusValue, perf:peaC.perf, icon:ic('world',16), iconBg:C.indigoL, iconColor:C.indigo},
+    {key:'crypto', name:"Crypto", investi:cryptoC.investi, valeur:cryptoC.valeur, plusValue:cryptoC.plusValue, perf:cryptoC.perf, icon:btcIcon(34), iconBg:'transparent', iconColor:C.coral},
+    {key:'bricks', name:"Bricks", investi:state.bricks.capitalInitial, valeur:bricksC.capitalADate, plusValue:bricksC.beneficesCumules, perf:bricksC.perf, icon:bricksIcon(34), iconBg:'transparent', iconColor:C.terra},
+    {key:'livret', name:"Livrets", investi:livretC.montant, valeur:livretC.montant, plusValue:0, perf:0, icon:piggyIcon(34), iconBg:'transparent', iconColor:C.mint},
+    ...state.customAssets.map(a=>({
+      key:a.id, name:a.name, investi:a.capitalInitial, valeur:calc.customC[a.id].capitalADate,
+      plusValue:calc.customC[a.id].beneficesCumules, perf:calc.customC[a.id].perf,
+      icon:`<span style="font-size:15px">${a.icon||'🏢'}</span>`, iconBg:a.color+'22', iconColor:a.color,
+    })),
+  ].filter(a=> !state.hiddenClasses.includes(a.key) && (a.valeur>0 || a.investi>0)).sort((a,b)=> b.valeur - a.valeur);
+  // Répartition du patrimoine : vue complète (PEA/Livrets/Crypto/Bricks/perso), identique à allocation
+  const patrimoineBreakdown = allocation;
+  const investAllocation = buildInvestAllocation(calc);
+  const rebalancing = Object.keys(state.allocationTargets||{}).length ? computeRebalancing(investAllocation, state.allocationTargets) : null;
+  const objectifPct = state.objectif.montantVise>0 ? valeurTotale/state.objectif.montantVise : 0;
+  const reste = Math.max(0, state.objectif.montantVise - valeurTotale);
+  const topPays = Object.entries(peaC.byCountry).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const topSect = Object.entries(peaC.bySector).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+  const periodLabel = heroPeriod==='month' ? 'ce mois-ci' : heroPeriod==='year' ? 'cette année' : null;
+  const heroLabel = periodLabel ? `Investi ${periodLabel}` : 'Valeur totale';
+  const periodInvested = periodLabel ? periodContribution(heroPeriod) : investiTotal;
+  const heroValue = periodLabel ? fmtEUR(periodInvested,0) : fmtEUR(valeurTotale,0);
+  const periodPerf = periodLabel ? (periodInvested>0 ? periodGain(heroPeriod)/periodInvested : 0) : perf;
+  const heroDelta = `${fmtPct(Math.abs(periodPerf))} de performance`;
+  const investiPillValue = periodLabel ? periodInvested : investiTotal;
+
+  const periodPlusValue = periodLabel ? periodGain(heroPeriod) : plusValue;
+  const html = `
+    <div class="topbar"><div><h1>Bonjour 👋</h1><div class="sub">Voici l'état de ton patrimoine</div></div>
+      <div style="display:flex;gap:8px">
+        <button class="icbtn" id="importBtn" title="Importer mes données">${ic('upload',18)}</button>
+        <button class="icbtn" id="exportBtn" title="Exporter mes données (JSON)">${ic('download',18)}</button>
+      </div>
+      <input type="file" id="importFileInput" accept=".html,.json" style="display:none">
+    </div>
+    <div class="pad fade-in">
+      ${heroCard(heroLabel, heroValue, heroDelta, periodPerf>=0)}
+      <div class="seg" id="heroPeriodSeg" style="padding:0 0 14px;width:100%">
+        ${HERO_PERIODS.map(p=>`<button data-period="${p.key}" style="flex:1;justify-content:center;${heroPeriod===p.key?`background:${C.indigo};color:#fff;border-color:transparent`:''}">${p.label}</button>`).join('')}
+      </div>
+
+      <div class="stat-scroll">
+        ${statPill('Investi', fmtEUR(investiPillValue,0), C.slate)}
+        ${statPill('Plus-value', fmtEUR(periodPlusValue,0), periodPlusValue>=0?C.mint:C.coral, true)}
+        ${statPill('Revenus/an', fmtEUR(livretC.interets + bricksC.dernierMoisBenefice*12,0), C.slate)}
+      </div>
+
+      ${sectionTitle('Répartition du patrimoine', C.ink)}
+      <div class="card">
+        ${patrimoineBreakdown.length===0 ? emptyState('👀','Rien à afficher','Toutes tes catégories sont masquées, ou tu n\'as pas encore d\'investissement suivi ici.') : `
+        <div id="chart-alloc"></div>
+        <div class="list" style="margin-top:14px">
+          ${patrimoineBreakdown.map(a=>{
+            const periodVal = periodLabel ? classContribution(a.name, heroPeriod) : a.valeur;
+            const showPct = accueilPctToggle.has(a.name);
+            const periodContribMeaningful = a.name==='PEA' || a.name==='Crypto' || a.name==='World' || a.name==='Émergents'; // ces classes ont un vrai montant investi distinct du gain
+            const periodGainVal = periodLabel ? classGain(a.name, heroPeriod) : null;
+            let rowPerf = a.perf;
+            if(periodLabel){
+              if(periodContribMeaningful){
+                rowPerf = periodVal>0 ? periodGainVal/periodVal : 0;
+              } else {
+                const base = a.valeur - periodGainVal;
+                rowPerf = base>0 ? periodGainVal/base : 0;
+              }
+            }
+            const displayValue = showPct ? `${rowPerf>=0?'+':''}${fmtPct(rowPerf)}` : fmtEUR(periodVal,0);
+            const subtitle = periodLabel ? `Investi ${periodLabel}` : `Investi ${fmtEUR(a.investi,0)}`;
+            return rowItem({
+              icon:a.icon, iconBg:a.iconBg, iconColor:a.iconColor, title:a.name,
+              subtitle, value:displayValue,
+              valueSub: (!showPct && !periodLabel && a.plusValue!==0) ? (a.plusValue>=0?'+':'')+fmtEUR(a.plusValue,0) : null,
+              valueColor: showPct ? (rowPerf>=0?C.mint:C.coral) : (a.plusValue>=0?C.mint:C.coral),
+              onClick:`toggle|${a.name}`
+            });
+          }).join('')}
+        </div>
+        `}
+        <button id="addPatrimoineCategoryBtn" style="width:100%;margin-top:12px;padding:11px;border-radius:14px;background:transparent;border:1.5px dashed ${C.border};color:${C.muted};font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px">${ic('plus',15)} Ajouter une catégorie</button>
+      </div>
+
+      ${sectionTitle('Objectif de répartition', C.violet, 'editAllocTargetsBtn')}
+      <div class="card">
+        ${!rebalancing ? `
+          <div style="text-align:center;padding:8px 0">
+            <div style="font-size:13px;color:${C.muted};margin-bottom:12px">Définis la répartition idéale de tes investissements (ex. 75% World / 15% Émergents / 10% Crypto) pour savoir précisément où investir en priorité.</div>
+            <button id="setupAllocTargetsBtn" style="width:100%;padding:12px;border-radius:14px;background:${C.violetL};color:${C.violet};font-weight:700;font-size:14px;border:none">Configurer mes objectifs</button>
+          </div>
+        ` : `
+          <div class="list">
+            ${rebalancing.rows.map(r=>{
+              let detail = '';
+              if(r.key==='Crypto' && cryptoC.prixActuel>0){
+                const btcQty = r.aInvestir / cryptoC.prixActuel;
+                detail = r.aInvestir>0.5
+                  ? `<div style="font-size:12px;color:${C.muted};margin-top:3px">≈ ${btcQty.toFixed(6)} BTC au prix actuel</div>`
+                  : `<div style="font-size:12px;color:${C.muted};margin-top:3px">Détenu — ${cryptoC.valeur>0 && cryptoC.prixActuel>0 ? (cryptoC.valeur/cryptoC.prixActuel).toFixed(6) : '0'} BTC</div>`;
+              }
+              return `
+              <div style="padding:10px 0;border-bottom:1px solid ${C.border}">
+                <div style="display:flex;justify-content:space-between;align-items:baseline">
+                  <span style="font-weight:700;font-size:13.5px">${esc(r.name)}</span>
+                  <span style="font-size:12px;color:${C.muted}">Actuel ${fmtPct(r.actuelPct)} · Cible ${fmtPct(r.ciblePct)}</span>
+                </div>
+                <div style="margin-top:4px;font-weight:800;font-size:15px;color:${r.aInvestir>0.5?C.violet:C.mint}">
+                  ${r.aInvestir>0.5 ? `+${fmtEUR(r.aInvestir,0)} à investir` : 'Objectif atteint ✓'}
+                </div>
+                ${detail}
+              </div>`;
+            }).join('')}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px;margin-top:4px">
+            <span style="font-weight:800;font-size:14px">Total à investir</span>
+            <span style="font-weight:800;font-size:17px;color:${C.violet}">${fmtEUR(rebalancing.totalAInvestir,0)}</span>
+          </div>
+        `}
+        <button id="addAllocTargetAssetBtn" style="width:100%;margin-top:12px;padding:11px;border-radius:14px;background:transparent;border:1.5px dashed ${C.border};color:${C.muted};font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px">${ic('plus',15)} Ajouter un actif</button>
+      </div>
+
+      ${sectionTitle('Objectif', C.indigo)}
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div>
+            <div style="font-size:13px;color:${C.muted};font-weight:600">Vise ${fmtEUR(state.objectif.montantVise,0)} en ${state.objectif.annee}</div>
+            <div style="font-size:13px;font-weight:700;margin-top:2px;color:${C.terra}">${reste>0?`${fmtEUR(reste,0)} restants`:'Objectif atteint 🎉'}</div>
+          </div>
+          <button id="editObjectifBtn" style="width:36px;height:36px;border-radius:11px;background:#1B2440;display:flex;align-items:center;justify-content:center;border:1px solid ${C.border}">${ic('pencil',15)}</button>
+        </div>
+        <div class="gauge-wrap">${ringGaugeSVG(objectifPct)}</div>
+      </div>
+
+      ${sectionTitle('Exposition du PEA', C.sky)}
+      <div class="card">
+        <div style="font-size:12.5px;font-weight:700;color:${C.muted};margin-bottom:6px">TOP PAYS</div>
+        ${topPays.length? topPays.map(([n,v])=>barRow(n,v,peaC.valeurTotale,C.sky)).join('') : emptyState('🌍','Aucune donnée','Ajoute des positions PEA')}
+        <div style="height:14px"></div>
+        <div style="font-size:12.5px;font-weight:700;color:${C.muted};margin-bottom:6px">TOP SECTEURS</div>
+        ${topSect.length? topSect.map(([n,v])=>barRow(n,v,peaC.valeurTotale,C.violet)).join('') : ''}
+      </div>
+      <div style="text-align:center;font-size:10.5px;color:${C.muted};opacity:.5;padding:4px 0 2px">${esc(APP_VERSION)}</div>
+    </div>
+  `;
+  document.getElementById('content').innerHTML = html;
+  if(document.getElementById('chart-alloc')) document.getElementById('chart-alloc').innerHTML = svgSingleStackedBar(patrimoineBreakdown.map(a=>({label:a.name, value:a.valeur, color:a.iconColor})));
+
+  document.querySelectorAll('#heroPeriodSeg button').forEach(b=>{
+    b.addEventListener('click', ()=>{ heroPeriod = b.getAttribute('data-period'); renderAccueil(getCalc()); });
+  });
+  document.querySelectorAll('[data-rowclick^="toggle|"]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const name = el.getAttribute('data-rowclick').split('|')[1];
+      if(accueilPctToggle.has(name)) accueilPctToggle.delete(name); else accueilPctToggle.add(name);
+      renderAccueil(getCalc());
+    });
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', exportBackupJSON);
+  document.getElementById('importBtn').addEventListener('click', ()=> document.getElementById('importFileInput').click());
+  document.getElementById('importFileInput').addEventListener('change', (e)=>{
+    const file = e.target.files && e.target.files[0];
+    if(file) importDataFromFile(file);
+    e.target.value = ''; // permet de re-sélectionner le même fichier plus tard si besoin
+  });
+  document.getElementById('addPatrimoineCategoryBtn').addEventListener('click', ()=> openCreateCategorySheet());
+  document.getElementById('editAllocTargetsBtn').addEventListener('click', ()=> openAllocationTargetsSheet(investAllocation));
+  document.getElementById('addAllocTargetAssetBtn').addEventListener('click', ()=> openCreateCategorySheet());
+  const setupBtn = document.getElementById('setupAllocTargetsBtn');
+  if(setupBtn) setupBtn.addEventListener('click', ()=> openAllocationTargetsSheet(investAllocation));
+  document.getElementById('editObjectifBtn').addEventListener('click', ()=>{
+    openSheet({
+      title:'🎯 Objectif patrimonial',
+      fields:[
+        {row:[{key:'montantVise', label:'Montant visé (€)', type:'number'}, {key:'annee', label:'Année', type:'number', step:'1'}]},
+      ],
+      values: state.objectif,
+      onSave:(v)=>{ saveUndoSnapshot(); state.objectif.montantVise = v.montantVise||0; state.objectif.annee = Math.round(v.annee)||state.objectif.annee; saveState(); toast('Objectif mis à jour', true); render(); }
+    });
+  });
+}
+/* ============================== PAGE : PORTEFEUILLE ============================== */
+let portefeuilleTab = 'pea';
+const BUILTIN_TABS = [
+  {key:'pea', label:'PEA', color:C.indigo},
+  {key:'crypto', label:'Crypto', color:C.coral},
+  {key:'livret', label:'Livrets', color:C.mint},
+  {key:'bricks', label:'Bricks', color:C.terra},
+];
+function visiblePortfTabs(){
+  const builtins = BUILTIN_TABS.filter(t=>!state.hiddenClasses.includes(t.key));
+  const customs = state.customAssets.map(a=>({key:`custom:${a.id}`, label:a.name, color:a.color}));
+  return [...builtins, ...customs];
+}
+
+function renderPortefeuille(calc){
+  const tabs = visiblePortfTabs();
+  if(tabs.length===0){
+    document.getElementById('content').innerHTML = `
+      <div class="topbar"><div><h1>Portefeuille</h1><div class="sub">Détail par classe d'actif</div></div>
+        <button class="icbtn" id="manageClassesBtn">${ic('pencil',17)}</button></div>
+      <div class="pad" style="padding-top:0">
+        ${emptyState('👀','Tout est masqué','Réaffiche au moins une catégorie pour voir son détail')}
+      </div>
+    `;
+    document.getElementById('manageClassesBtn').addEventListener('click', openManageClassesSheet);
+    return;
+  }
+  if(!tabs.find(t=>t.key===portefeuilleTab)) portefeuilleTab = tabs[0].key;
+  const html = `
+    <div class="topbar"><div><h1>Portefeuille</h1><div class="sub">Détail par classe d'actif</div></div>
+      <button class="icbtn" id="manageClassesBtn">${ic('pencil',17)}</button></div>
+    <div class="pad" style="padding-top:0">
+      <div class="segwrap"><div class="seg" id="portfSeg">
+        ${tabs.map(t=>`<button data-tab="${t.key}" class="${portefeuilleTab===t.key?'active':''}" style="${portefeuilleTab===t.key?`background:${t.color}`:''}">${esc(t.label)}</button>`).join('')}
+      </div></div>
+      <div id="portfBody" class="fade-in"></div>
+    </div>
+  `;
+  document.getElementById('content').innerHTML = html;
+  document.querySelectorAll('#portfSeg button').forEach(b=>{
+    b.addEventListener('click', ()=>{ portefeuilleTab = b.getAttribute('data-tab'); renderPortefeuille(getCalc()); });
+  });
+  document.getElementById('manageClassesBtn').addEventListener('click', openManageClassesSheet);
+
+  if(portefeuilleTab.startsWith('custom:')){
+    const id = portefeuilleTab.slice(7);
+    const asset = state.customAssets.find(a=>a.id===id);
+    if(asset) renderCustomAssetBody(asset, calc.customC[id]);
+    return;
+  }
+  const renderers = {pea:renderPEABody, crypto:renderCryptoBody, livret:renderLivretBody, bricks:renderBricksBody};
+  renderers[portefeuilleTab](calc);
+}
+
+function openManageClassesSheet(){
+  const rowsHtml = [
+    ...BUILTIN_TABS.map(t=>{
+      const hidden = state.hiddenClasses.includes(t.key);
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid ${C.border}">
+        <span style="font-weight:700;font-size:14px;color:${hidden?C.muted:C.ink}">${esc(t.label)}</span>
+        <button data-hide="${t.key}" style="font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:99px;background:${hidden?C.mintL:'#1B2440'};color:${hidden?C.mint:C.muted}">${hidden?'Afficher':'Masquer'}</button>
+      </div>`;
+    }),
+    ...state.customAssets.map(a=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid ${C.border}">
+        <span style="font-weight:700;font-size:14px">${esc(a.name)}</span>
+        <button data-delcustom="${a.id}" style="font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:99px;background:${C.coralL};color:${C.coral}">Supprimer</button>
+      </div>`),
+  ].join('');
+  sheetEl().innerHTML = `
+    <div class="handle"></div>
+    <h2>Gérer mes catégories</h2>
+    <div style="margin-bottom:16px">${rowsHtml}</div>
+    <button class="btn btn-primary" id="addCustomClassBtn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px">${ic('plus',16)} Ajouter une catégorie</button>
+  `;
+  backdropEl().classList.add('open');
+  sheetEl().classList.add('open');
+  sheetEl().style.paddingBottom = '';
+  lockBodyScroll();
+  document.querySelectorAll('[data-hide]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const key = btn.getAttribute('data-hide');
+      saveUndoSnapshot();
+      if(state.hiddenClasses.includes(key)) state.hiddenClasses = state.hiddenClasses.filter(k=>k!==key);
+      else state.hiddenClasses.push(key);
+      saveState();
+      toast(state.hiddenClasses.includes(key)?'Catégorie masquée':'Catégorie affichée', true);
+      render();
+      openManageClassesSheet();
+    });
+  });
+  document.querySelectorAll('[data-delcustom]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-delcustom');
+      const asset = state.customAssets.find(a=>a.id===id);
+      if(!asset) return;
+      sheetEl().innerHTML = `
+        <div class="handle"></div>
+        <h2>Supprimer « ${esc(asset.name)} » ?</h2>
+        <p style="font-size:13.5px;color:${C.muted};margin-bottom:18px">Cette catégorie et toutes ses données seront supprimées.</p>
+        <div class="sheet-actions">
+          <button class="btn btn-ghost" id="cancelDeleteCustomBtn">Annuler</button>
+          <button class="btn btn-danger" id="confirmDeleteCustomBtn">Oui, supprimer</button>
+        </div>
+      `;
+      document.getElementById('cancelDeleteCustomBtn').addEventListener('click', openManageClassesSheet);
+      document.getElementById('confirmDeleteCustomBtn').addEventListener('click', ()=>{
+        saveUndoSnapshot();
+        state.customAssets = state.customAssets.filter(a=>a.id!==id);
+        saveState();
+        closeSheet();
+        toast('Catégorie supprimée', true);
+        render();
+      });
+    });
+  });
+  document.getElementById('addCustomClassBtn').addEventListener('click', ()=> openCreateCategorySheet());
+}
+const CATEGORY_PRESETS = [
+  {group:'Placements reconnus', items:[
+    {value:'Assurance vie', label:'🛡️ Assurance vie'},
+    {value:'SCPI', label:'🏢 SCPI'},
+    {value:'PER', label:'🏦 PER (retraite)'},
+    {value:'PEA-PME', label:'🏭 PEA-PME'},
+    {value:'Compte-titres', label:'📊 Compte-titres'},
+    {value:'Immobilier locatif', label:'🏠 Immobilier locatif'},
+    {value:'LMNP', label:'🔑 LMNP'},
+    {value:'Private Equity', label:'💼 Private Equity'},
+    {value:'Or et métaux précieux', label:'🪙 Or et métaux'},
+    {value:'Obligations', label:'📜 Obligations'},
+    {value:'Épargne salariale', label:'👔 Épargne salariale'},
+    {value:'Forêts', label:'🌲 Forêts (GFF)'},
+    {value:'Vignobles', label:'🍇 Vignobles (GFV)'},
+  ]},
+  {group:'Investissements plus originaux', items:[
+    {value:'Cartes Pokémon', label:'🎴 Cartes Pokémon'},
+    {value:'Paris sportifs', label:'🏆 Paris sportifs'},
+    {value:'Vin', label:'🍷 Vin / grands crus'},
+    {value:'Whisky', label:'🥃 Whisky'},
+    {value:'Montres de collection', label:'⌚ Montres de collection'},
+    {value:'Art', label:'🎨 Art / œuvres d\'art'},
+    {value:'Voitures de collection', label:'🚗 Voitures de collection'},
+    {value:'Baskets de collection', label:'👟 Baskets de collection'},
+    {value:'NFT', label:'🖼️ NFT'},
+    {value:'Objets de collection', label:'🧸 Objets de collection'},
+  ]},
+  {group:'Autre', items:[{value:'__autre__', label:'✏️ Autre (personnalisé)'}]},
+];
+function findPresetLabel(val){
+  for(const g of CATEGORY_PRESETS){ const f = g.items.find(i=>i.value===val); if(f) return f.label; }
+  return val;
+}
+function openCreateCategorySheet(prefill){
+  renderCreateCategoryForm(prefill || {preset:'Assurance vie', capitalInitial:''});
+}
+function renderCreateCategoryForm(s){
+  sheetEl().innerHTML = `
+    <div class="handle"></div>
+    <h2>Nouvelle catégorie</h2>
+    <div class="field">
+      <label>Type d'investissement</label>
+      <button type="button" id="presetPickerBtn" style="width:100%;text-align:left;padding:13px 14px;border-radius:14px;border:1.5px solid ${C.border};background:${C.bg};font-size:16px;font-weight:600;color:${C.ink};display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span>${esc(findPresetLabel(s.preset))}</span><span style="transform:rotate(90deg);flex-shrink:0;color:${C.muted}">${ic('chevron',16)}</span>
+      </button>
+    </div>
+    ${s.preset==='__autre__' ? `<div class="field"><label>Nom de la catégorie</label><input id="sf_customName" type="text" placeholder="Ex. Cave à cigares" value="${esc(s.customName||'')}"></div>` : ''}
+    <div class="field">
+      <label>Capital initial (€)</label>
+      <input id="sf_capitalInitial" type="number" value="${esc(s.capitalInitial)}">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" id="cancelCreateCatBtn">Annuler</button>
+      <button class="btn btn-primary" id="saveCreateCatBtn">Enregistrer</button>
+    </div>
+  `;
+  backdropEl().classList.add('open');
+  sheetEl().classList.add('open');
+  sheetEl().style.paddingBottom = '';
+  lockBodyScroll();
+
+  document.getElementById('presetPickerBtn').addEventListener('click', ()=>{
+    s.capitalInitial = document.getElementById('sf_capitalInitial').value;
+    if(s.preset==='__autre__'){ const el = document.getElementById('sf_customName'); if(el) s.customName = el.value; }
+    renderPresetPicker(s);
+  });
+  document.getElementById('cancelCreateCatBtn').addEventListener('click', closeSheet);
+  document.getElementById('saveCreateCatBtn').addEventListener('click', ()=>{
+    const capitalInitial = parseFloat(document.getElementById('sf_capitalInitial').value)||0;
+    const customNameEl = document.getElementById('sf_customName');
+    const name = s.preset==='__autre__' ? (customNameEl?customNameEl.value.trim():'') : s.preset;
+    if(!name){ toast('Merci de choisir ou saisir un nom'); return; }
+    saveUndoSnapshot();
+    const color = CUSTOM_COLOR_CHOICES[state.customAssets.length % CUSTOM_COLOR_CHOICES.length];
+    const newAsset = {id:uid(), name, icon:'🏢', color, capitalInitial, rendement:0.04, entries:[]};
+    state.customAssets.push(newAsset);
+    saveState();
+    portefeuilleTab = `custom:${newAsset.id}`;
+    closeSheet();
+    toast('Catégorie créée', true);
+    render();
+  });
+}
+function renderPresetPicker(s){
+  sheetEl().innerHTML = `
+    <div class="handle"></div>
+    <h2>Type d'investissement</h2>
+    <div style="max-height:65vh;overflow-y:auto;margin:0 -20px;padding:0 20px 4px">
+      ${CATEGORY_PRESETS.map(g=>`
+        <div style="font-size:11px;font-weight:800;color:${C.muted};text-transform:uppercase;letter-spacing:.03em;margin:16px 0 8px">${esc(g.group)}</div>
+        ${g.items.map(o=>`<button type="button" data-presetval="${esc(o.value)}" style="width:100%;text-align:left;padding:14px 16px;border-radius:14px;background:${o.value===s.preset?C.indigoL:'transparent'};border:1.5px solid ${o.value===s.preset?C.indigo:C.border};margin-bottom:8px;font-size:15.5px;font-weight:600;color:${o.value===s.preset?C.indigo:C.ink};display:block">${o.label}</button>`).join('')}
+      `).join('')}
+    </div>
+  `;
+  document.querySelectorAll('[data-presetval]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      s.preset = btn.getAttribute('data-presetval');
+      renderCreateCategoryForm(s);
+    });
+  });
+}
+
+
+/* ---- PEA ---- */
+/* ---- Édition manuelle des données de référence MSCI (géographie + secteurs) ---- */
+/* ---- Modale de mise à jour manuelle du prix actuel World / Émergents ---- */
+function openPeaPriceSheet(key){
+  const isWorld = key==='world';
+  const label = isWorld ? 'World' : 'Émergents';
+  const manualKey = isWorld ? 'prixActuelWManual' : 'prixActuelEManual';
+  const urlKey = isWorld ? 'coursUrlWorld' : 'coursUrlEM';
+  const peaC = computePEA(state.pea);
+  const current = state.pea[manualKey]!=null ? state.pea[manualKey] : (isWorld ? peaC.prixActuelW : peaC.prixActuelE);
+  const defaultSearch = `https://www.google.com/search?q=${encodeURIComponent(isWorld?'cours ETF PEA MSCI World':'cours ETF PEA MSCI Emerging Markets')}`;
+  const currentUrl = state.pea[urlKey] || defaultSearch;
+  sheetEl().innerHTML = `
+    <div class="handle"></div>
+    <h2>Prix actuel — ${esc(label)}</h2>
+    <div class="field">
+      <label>Prix par part (€)</label>
+      <input id="sf_prixManuel" type="number" step="0.001" value="${esc(current||'')}">
+    </div>
+    <p style="font-size:12px;color:${C.muted};margin:-4px 2px 12px;line-height:1.4">${esc(priceSheetInfo(isWorld?'world':'em'))}</p>
+    <div id="coursViewMode" style="display:flex;gap:8px;margin-bottom:12px">
+      <button id="afficherCoursBtn" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;background:${C.indigoL};color:${C.indigo};font-weight:700;font-size:14px;border:none">
+        ${ic('search',16)} Afficher le cours
+      </button>
+      <button id="editCoursUrlBtn" title="Modifier le lien" style="width:44px;flex-shrink:0;border-radius:14px;background:#1B2440;border:1px solid ${C.border};display:flex;align-items:center;justify-content:center;color:${C.muted}">${ic('pencil',15)}</button>
+    </div>
+    <div class="field" id="coursUrlField" style="display:none">
+      <label>Lien vers le cours (modifiable)</label>
+      <input id="sf_coursUrl" type="text" value="${esc(currentUrl)}" placeholder="https://...">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" id="cancelPriceBtn">Annuler</button>
+      <button class="btn btn-primary" id="savePriceBtn">Enregistrer</button>
+    </div>
+  `;
+  backdropEl().classList.add('open');
+  sheetEl().classList.add('open');
+  sheetEl().style.paddingBottom = '';
+  lockBodyScroll();
+  document.getElementById('editCoursUrlBtn').addEventListener('click', ()=>{
+    document.getElementById('coursViewMode').style.display = 'none';
+    document.getElementById('coursUrlField').style.display = 'block';
+  });
+  document.getElementById('afficherCoursBtn').addEventListener('click', ()=>{
+    const urlField = document.getElementById('sf_coursUrl');
+    const url = (urlField ? urlField.value.trim() : currentUrl) || defaultSearch;
+    window.open(url, '_blank', 'noopener');
+  });
+  document.getElementById('cancelPriceBtn').addEventListener('click', closeSheet);
+  document.getElementById('savePriceBtn').addEventListener('click', ()=>{
+    const val = parseFloat(document.getElementById('sf_prixManuel').value);
+    if(isNaN(val) || val<=0){ toast('Merci de saisir un prix valide'); return; }
+    saveUndoSnapshot();
+    state.pea[manualKey] = val;
+    state.pea.prixMeta[isWorld?'world':'em'] = {src:'manual', at:new Date().toISOString()};
+    const urlVal = document.getElementById('sf_coursUrl').value.trim();
+    state.pea[urlKey] = urlVal && urlVal!==defaultSearch ? urlVal : null;
+    saveState();
+    closeSheet();
+    toast('Prix mis à jour', true);
+    render();
+  });
+}
+const HISTORICAL_AVG = {
+  world: {avg:0.08, min:-0.142, max:0.293, label:'MSCI World'},
+  em: {avg:0.064, min:-0.149, max:0.206, label:'MSCI Emergents'},
+};
+function computeYearReturn(entries, priceKey, qteKey, currentPrice, year, isCurrentYear){
+  const sorted = entries.filter(r=>(r[qteKey]||0)>0).sort((a,b)=>a.mois.localeCompare(b.mois));
+  if(!sorted.length) return null;
+  const before = sorted.filter(r=>r.mois < `${year}-01`);
+  const inYear = sorted.filter(r=>r.mois.slice(0,4)===year);
+  const startEntry = before.length ? before[before.length-1] : inYear[0];
+  if(!startEntry) return null;
+  const endEntry = inYear.length ? inYear[inYear.length-1] : startEntry;
+  const startPrice = startEntry[priceKey];
+  const endPrice = isCurrentYear ? currentPrice : endEntry[priceKey];
+  if(!startPrice || !endPrice) return null;
+  // Nombre de mois de l'année réellement couverts par ce calcul — sert à savoir si une comparaison
+  // à une fourchette ANNUELLE a du sens (un rendement sur 1 mois n'est pas comparable à une plage annuelle)
+  const now = new Date();
+  const endRefMonth = isCurrentYear ? `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}` : `${year}-12`;
+  const startRefMonth = before.length ? `${year}-01` : startEntry.mois;
+  const [sy,sm] = startRefMonth.split('-').map(Number);
+  const [ey,em] = endRefMonth.split('-').map(Number);
+  const monthsCovered = (ey-sy)*12 + (em-sm) + 1;
+  return {startPrice, startMonth:startEntry.mois, endPrice, endMonth: isCurrentYear?'aujourd\'hui':endEntry.mois, perf:(endPrice-startPrice)/startPrice, monthsCovered};
+}
+function openBenchmarkSheet(peaC){
+  const allEntries = [...state.pea.dca, ...(state.pea.freeInvestments||[])];
+  const years = [...new Set(allEntries.map(r=>r.mois.slice(0,4)))].sort();
+  if(!years.length){ toast('Ajoute au moins un versement PEA pour comparer'); return; }
+  const currentYearStr = String(new Date().getFullYear());
+  let selectedYear = state.benchmarkYear && years.includes(state.benchmarkYear) ? state.benchmarkYear : years[years.length-1];
+
+  const renderBlock = (ret, key)=>{
+    const ref = HISTORICAL_AVG[key];
+    if(!ret) return `<div class="note" style="margin-bottom:12px">${ic('info',13)} Pas assez de données pour ${ref.label}.</div>`;
+    const perfPct = ret.perf*100;
+    const assezDeMois = ret.monthsCovered >= 10;
+    const dansLaNorme = assezDeMois && perfPct >= ref.min*100-5 && perfPct <= ref.max*100+5;
+    return `
+      <div class="card" style="margin-bottom:12px">
+        <div style="font-weight:700;font-size:13.5px;margin-bottom:8px">${esc(ref.label)}</div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:13px;color:${C.muted}">
+          <span>Prix début (${esc(ret.startMonth)})</span><span>${ret.startPrice.toFixed(3)} €</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:13px;color:${C.muted}">
+          <span>Prix fin (${esc(ret.endMonth)})</span><span>${ret.endPrice.toFixed(3)} €</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;margin-top:6px;border-top:1px solid ${C.border}">
+          <span style="font-weight:700;font-size:13px">Ton rendement ${esc(selectedYear)}</span>
+          <span style="font-weight:800;font-size:17px;color:${ret.perf>=0?C.mint:C.coral}">${ret.perf>=0?'+':''}${fmtPct(ret.perf)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px">
+          <span style="font-size:12px;color:${C.muted}">Rendement annualisé (moy. 30 ans)</span>
+          <span style="font-size:12px;color:${C.muted}">≈ +${(ref.avg*100).toFixed(0)}%/an</span>
+        </div>
+        ${assezDeMois ? `
+        <div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:${dansLaNorme?C.mintL:'#3A2230'};display:flex;align-items:center;gap:6px">
+          ${ic(dansLaNorme?'sparkle':'info',14)}
+          <span style="font-size:12.5px;font-weight:700;color:${dansLaNorme?C.mint:C.coral}">${dansLaNorme?'Dans la norme historique':'Hors norme — vérifie tes données saisies'}</span>
+        </div>` : `
+        <div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:#1B2440;display:flex;align-items:center;gap:6px">
+          ${ic('info',14)}
+          <span style="font-size:12.5px;font-weight:700;color:${C.muted}">Trop tôt pour comparer (${ret.monthsCovered} mois de données sur l'année)</span>
+        </div>`}
+      </div>`;
+  };
+
+  const render = ()=>{
+    const isCurrentYear = selectedYear===currentYearStr;
+    const retW = computeYearReturn(allEntries, 'prixWorld', 'qteWorld', peaC.prixActuelW, selectedYear, isCurrentYear);
+    const retE = computeYearReturn(allEntries, 'prixEM', 'qteEM', peaC.prixActuelE, selectedYear, isCurrentYear);
+    sheetEl().innerHTML = `
+      <div class="handle"></div>
+      <h2>Rendement de l'année</h2>
+      <div class="field">
+        <label>Quelle année ?</label>
+        <select id="sf_benchYear">${years.map(y=>`<option value="${y}" ${y===selectedYear?'selected':''}>${y}${y===currentYearStr?' (en cours)':''}</option>`).join('')}</select>
+      </div>
+      ${renderBlock(retW,'world')}
+      ${renderBlock(retE,'em')}
+      <div class="sheet-actions">
+        <button class="btn btn-primary" id="closeBenchmarkBtn">Fermer</button>
+      </div>
+    `;
+    backdropEl().classList.add('open');
+    sheetEl().classList.add('open');
+    sheetEl().style.paddingBottom = '';
+    lockBodyScroll();
+    document.getElementById('sf_benchYear').addEventListener('change', (e)=>{
+      selectedYear = e.target.value;
+      state.benchmarkYear = selectedYear;
+      saveState();
+      render();
+    });
+    document.getElementById('closeBenchmarkBtn').addEventListener('click', closeSheet);
+  };
+  render();
+}
+function openEditGeoSheet(){
+  const world = state.referenceData.worldCountries;
+  const em = state.referenceData.emCountries;
+  const fields = [
+    ...world.map((c,i)=>({key:`w${i}`, label:`World — ${c.name}`, type:'percent'})),
+    ...em.map((c,i)=>({key:`e${i}`, label:`Émergents — ${c.name}`, type:'percent'})),
+  ];
+  const values = {};
+  world.forEach((c,i)=> values[`w${i}`]=c.w);
+  em.forEach((c,i)=> values[`e${i}`]=c.w);
+  const sumWorld = world.reduce((s,c)=>s+c.w,0), sumEM = em.reduce((s,c)=>s+c.w,0);
+  openSheet({
+    title:'Exposition géographique',
+    info:`Somme actuelle — World : ${fmtPct(sumWorld)} · Émergents : ${fmtPct(sumEM)} (idéalement 100% chacun)`,
+    fields,
+    values,
+    onSave:(v)=>{
+      saveUndoSnapshot();
+      world.forEach((c,i)=>{ if(v[`w${i}`]!==null && v[`w${i}`]!==undefined) c.w = v[`w${i}`]; });
+      em.forEach((c,i)=>{ if(v[`e${i}`]!==null && v[`e${i}`]!==undefined) c.w = v[`e${i}`]; });
+      saveState(); toast('Données géographiques mises à jour', true); render();
+    }
+  });
+}
+function openEditSectorSheet(){
+  const worldS = state.referenceData.worldSectors;
+  const emS = state.referenceData.emSectors;
+  const fields = worldS.map((s,i)=>{
+    return {row:[{key:`w${i}`, label:`World — ${s.name}`, type:'percent'}, {key:`e${i}`, label:`Émergents`, type:'percent'}]};
+  });
+  const values = {};
+  worldS.forEach((s,i)=>{
+    values[`w${i}`] = s.w;
+    const emMatch = emS.find(e=>e.name===s.name);
+    values[`e${i}`] = emMatch? emMatch.w : 0;
+  });
+  const sumWorld = worldS.reduce((s,c)=>s+c.w,0), sumEM = emS.reduce((s,c)=>s+c.w,0);
+  openSheet({
+    title:'Exposition sectorielle',
+    info:`Somme actuelle — World : ${fmtPct(sumWorld)} · Émergents : ${fmtPct(sumEM)} (idéalement 100% chacun)`,
+    fields,
+    values,
+    onSave:(v)=>{
+      saveUndoSnapshot();
+      worldS.forEach((s,i)=>{
+        if(v[`w${i}`]!==null && v[`w${i}`]!==undefined) s.w = v[`w${i}`];
+        const emMatch = emS.find(e=>e.name===s.name);
+        if(emMatch && v[`e${i}`]!==null && v[`e${i}`]!==undefined) emMatch.w = v[`e${i}`];
+      });
+      saveState(); toast('Données sectorielles mises à jour', true); render();
+    }
+  });
+}
+
+function renderPEABody(calc){
+  const {peaC} = calc;
+  const rows = peaC.enriched;
+  const dcaOpts = {rowPrefix:'pea|', yearTogglePrefix:'yeartoggle|', expandedSet:expandedYears, source:'dca', listElId:'peaDcaList', openFn:openPeaSheet, emptyMsg:'Ajoute ton premier mois de DCA'};
+  const freeInvOpts = {rowPrefix:'peafree|', yearTogglePrefix:'freeinvyeartoggle|', expandedSet:freeInvExpandedYears, source:'free', listElId:'peaFreeInvList', openFn:openPeaFreeInvSheet, emptyMsg:'Ajoute ton premier versement libre'};
+  const overview = [
+    {key:'world', name:"World", full:"MSCI World Swap PEA", investi:peaC.investiW, valeur:peaC.valeurW},
+    {key:'em', name:"Émergents", full:"MSCI EM ESG EUR", investi:peaC.investiE, valeur:peaC.valeurE},
+  ];
+  const countriesAgg = Object.entries(peaC.byCountry).sort((a,b)=>b[1]-a[1]);
+  const regionsAgg = Object.entries(peaC.byRegion).sort((a,b)=>b[1]-a[1]);
+  const sectorCompare = state.referenceData.worldSectors.map(({name,w})=>{
+    const emSector = state.referenceData.emSectors.find(s=>s.name===name);
+    const e = emSector? emSector.w : 0;
+    return {name, worldPct:w, emPct:e, cumul:w*peaC.valeurW+e*peaC.valeurE};
+  }).sort((a,b)=>b.cumul-a.cumul);
+
+  document.getElementById('portfBody').innerHTML = `
+    <div class="stat-scroll">
+      ${statPill('Valeur', fmtEUR(peaC.valeurTotale,0), C.indigo)}
+      ${statPill('Investi', fmtEUR(peaC.investiTotal,0), C.slate)}
+      ${statPill('Perf.', fmtPct(peaC.perf), peaC.perf>=0?C.mint:C.coral, true)}
+    </div>
+    ${priceStatusRow('pea')}
+    <div class="grid2c" style="margin-bottom:14px">
+      ${overview.map(o=>{
+        const perf = o.investi>0 ? (o.valeur-o.investi)/o.investi : 0;
+        return `<button class="card" data-priceedit="${o.key}" style="padding:14px;margin-bottom:0;text-align:left;width:100%;cursor:pointer;position:relative">
+        <span style="position:absolute;top:12px;right:12px;color:${C.muted}">${ic('pencil',13)}</span>
+        <div style="font-size:11.5px;font-weight:700;color:${C.muted}">${o.name}</div>
+        <div style="display:flex;align-items:center;margin-top:2px">
+          <span style="font-size:17px;font-weight:800">${fmtEUR(o.valeur,0)}</span>
+          <span style="font-size:11px;font-weight:800;color:${perf>=0?C.mint:C.coral};margin-left:auto;padding-left:26px">${perf>=0?'+':''}${fmtPct(perf)}</span>
+        </div>
+        <div style="font-size:11.5px;color:${C.muted};margin-top:2px">investi ${fmtEUR(o.investi,0)}</div>
+      </button>`;
+      }).join('')}
+    </div>
+
+    <button id="splitInvestBtn" style="width:100%;margin-bottom:16px;padding:12px;border-radius:14px;background:${C.violetL};color:${C.violet};font-weight:700;font-size:14px;border:none;display:flex;align-items:center;justify-content:center;gap:8px">${ic('plus',16)} Répartir un investissement</button>
+
+    ${rows.filter(r=>r.source==='dca').length>0 ? `
+    ${sectionTitle('Suivi DCA', C.indigo)}
+    <div class="list" id="peaDcaList">${renderPeaEntryList(rows.filter(r=>r.source==='dca'), dcaOpts)}</div>
+    ` : ''}
+    <button class="add-row-btn" id="addPeaBtn">${ic('plus',17)} Ajouter un versement</button>
+
+    ${rows.filter(r=>r.source==='free').length>0 ? `
+    ${sectionTitle('Versements supplémentaires', C.violet)}
+    <div class="list" id="peaFreeInvList">${renderPeaEntryList(rows.filter(r=>r.source==='free'), freeInvOpts)}</div>
+    ` : ''}
+
+    ${rows.length>1?`${sectionTitle('Évolution', C.ink)}<div class="card"><div class="chart-box"><div id="chart-pea-evol"></div></div></div>`:''}
+
+    <button id="toggleGeoDataBtn" style="width:100%;margin:4px 0 16px;padding:12px;border-radius:14px;background:${C.skyL};color:${C.sky};font-weight:700;font-size:14px;border:none;display:flex;align-items:center;justify-content:center;gap:8px">
+      ${ic('world',16)} Données géographiques
+    </button>
+    <button id="openBenchmarkBtn" style="width:100%;margin:0 0 16px;padding:12px;border-radius:14px;background:${C.violetL};color:${C.violet};font-weight:700;font-size:14px;border:none;display:flex;align-items:center;justify-content:center;gap:8px">
+      ${ic('trend',16)} Rendement de l'année vs norme historique
+    </button>
+    <div id="geoDataSection" style="display:none">
+      ${sectionTitle('Exposition géographique', C.sky, 'editGeoBtn')}
+      <div class="card">
+        <div>${countriesAgg.slice(0,8).map(([n,v])=>barRow(n,v,peaC.valeurTotale,C.sky)).join('')}</div>
+        <div style="font-size:11px;color:${C.muted};margin-top:8px">« Autres » : pays sous le seuil publié par MSCI au-delà du top 5.</div>
+      </div>
+
+      ${sectionTitle('Répartition par région', C.ink)}
+      <div class="card">
+        <div>${regionsAgg.map(([n,v])=>barRow(n,v,peaC.valeurTotale,REGION_COLORS[n]||'#999')).join('')}</div>
+      </div>
+
+      ${sectionTitle('Exposition sectorielle', C.violet, 'editSectorBtn')}
+      <div class="card">
+        ${sectorCompare.slice(0,7).map(s=>`
+          <div style="padding:8px 0;border-bottom:1px solid ${C.border};display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <div>
+              <div style="font-size:12.5px;font-weight:700">${esc(s.name)}</div>
+              <div style="font-size:11.5px;color:${C.muted};margin-top:2px">World = ${fmtPct(s.worldPct,0)} / Émergents = ${fmtPct(s.emPct,0)}</div>
+            </div>
+            <div style="font-weight:700;color:${C.ink};white-space:nowrap">${fmtEUR(s.cumul,0)}</div>
+          </div>`).join('')}
+        <div style="font-size:11px;color:${C.muted};margin-top:8px">Source : fiches indices MSCI World et MSCI EM ex-Egypt ESG Broad CTB Select, msci.com.</div>
+      </div>
+    </div>
+  `;
+
+  if(rows.length>1){
+    const chartData = rows.map(r=>({mois:fmtMonthShort(r.mois), investi:Math.round(r.cumInvested), valeur:Math.round(r.valeurCum)}));
+    document.getElementById('chart-pea-evol').innerHTML = svgLineChart(chartData.map(d=>d.mois), [
+      {label:'Investi', data:chartData.map(d=>d.investi), color:C.indigo},
+      {label:'Valeur', data:chartData.map(d=>d.valeur), color:C.mint},
+    ]);
+  }
+  wirePeaEntryEvents(peaC, dcaOpts);
+  wirePeaEntryEvents(peaC, freeInvOpts);
+  document.getElementById('addPeaBtn').addEventListener('click', ()=> openPeaSheet(null));
+  document.getElementById('splitInvestBtn').addEventListener('click', ()=> openSplitInvestSheet(calc));
+  document.getElementById('toggleGeoDataBtn').addEventListener('click', ()=>{
+    const el = document.getElementById('geoDataSection');
+    el.style.display = el.style.display==='none' ? 'block' : 'none';
+  });
+  document.getElementById('openBenchmarkBtn').addEventListener('click', ()=> openBenchmarkSheet(peaC));
+  document.getElementById('editGeoBtn').addEventListener('click', openEditGeoSheet);
+  document.querySelectorAll('[data-priceedit]').forEach(el=>{
+    el.addEventListener('click', ()=> openPeaPriceSheet(el.getAttribute('data-priceedit')));
+  });
+  document.getElementById('editSectorBtn').addEventListener('click', openEditSectorSheet);
+}
+/* ---- Liste PEA groupée par année (année en cours détaillée, années passées dépliables) — réutilisée pour DCA et versements libres ---- */
+let expandedYears = new Set();
+let freeInvExpandedYears = new Set();
+function wirePeaEntryEvents(peaC, opts){
+  document.querySelectorAll(`[data-rowclick^="${opts.rowPrefix}"]`).forEach(el=>{
+    el.addEventListener('click', ()=> opts.openFn(el.getAttribute('data-rowclick').split('|')[1]));
+  });
+  document.querySelectorAll(`[data-rowclick^="${opts.yearTogglePrefix}"]`).forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const y = el.getAttribute('data-rowclick').split('|')[1];
+      if(opts.expandedSet.has(y)) opts.expandedSet.delete(y); else opts.expandedSet.add(y);
+      document.getElementById(opts.listElId).innerHTML = renderPeaEntryList(peaC.enriched.filter(r=>r.source===opts.source), opts);
+      wirePeaEntryEvents(peaC, opts);
+    });
+  });
+}
+function renderPeaEntryList(rows, opts){
+  if(!rows.length) return emptyState('📅','Aucune saisie', opts.emptyMsg);
+  const currentYear = String(new Date().getFullYear());
+  const byYear = {};
+  rows.forEach(r=>{ const y = r.mois.slice(0,4); (byYear[y] = byYear[y]||[]).push(r); });
+  const pastYears = Object.keys(byYear).filter(y=>y!==currentYear).sort((a,b)=> b.localeCompare(a));
+  const orderedYears = [...(byYear[currentYear]?[currentYear]:[]), ...pastYears];
+
+  const monthRow = (r)=> rowItem({
+    icon:ic('calendar',15), iconBg:C.indigoL, iconColor:C.indigo, title:fmtMonthShort(r.mois),
+    subtitle: '', value: fmtEUR((r.montW||0)+(r.montE||0),0), valueSub:null, onClick:`${opts.rowPrefix}${r.id}`, chevron:false
+  });
+
+  return orderedYears.map(y=>{
+    const yearRows = byYear[y].slice().sort((a,b)=> b.mois.localeCompare(a.mois));
+    const total = yearRows.reduce((s,r)=> s+(r.montW||0)+(r.montE||0), 0);
+    const open = opts.expandedSet.has(y);
+    return `
+      ${rowItem({
+        icon:`<span style="font-size:11px;font-weight:800">${esc(y)}</span>`, iconBg:C.indigoL, iconColor:C.indigo,
+        title:`Année ${esc(y)}`, subtitle: '',
+        value: fmtEUR(total,0), valueSub:null, onClick:`${opts.yearTogglePrefix}${y}`, chevron: open?'open':'closed'
+      })}
+      ${open?`<div style="padding-left:14px;border-left:2px solid ${C.border};margin-left:19px;display:flex;flex-direction:column;gap:8px">${yearRows.map(monthRow).join('')}</div>`:''}
+    `;
+  }).join('<div style="height:2px"></div>');
+}
+
+function openPeaEntrySheet(id, arrayKey, titles){
+  const arr = state.pea[arrayKey];
+  const row = id ? arr.find(r=>r.id===id) : null;
+  const enrichedRow = id ? computePEA(state.pea).enriched.find(r=>r.id===id) : null;
+  const PEA_PLAFOND_VERSEMENTS = 150000;
+  const initialType = arrayKey; // 'dca' ou 'freeInvestments', présélectionné selon le bouton utilisé
+  openSheet({
+    title: id ? titles.edit : titles.add,
+    info: enrichedRow ? `Cumul investi PEA à cette date : ${fmtEUR(enrichedRow.cumInvested,2)}` : null,
+    fields:[
+      {key:'mois', label:'Mois', type:'month', default: arrayKey==='dca' ? nextMonthGuess(arr) : new Date().toISOString().slice(0,7)},
+      {row:[{key:'prixWorld', label:'Prix World (€)', type:'number'}, {key:'qteWorld', label:'Qté World', type:'number'}]},
+      {row:[{key:'prixEM', label:'Prix EM (€)', type:'number'}, {key:'qteEM', label:'Qté EM', type:'number'}]},
+    ],
+    values: row || {},
+    onSave:(v)=>{
+      const chosenType = sheetEl().querySelector('[data-typebtn].active')?.getAttribute('data-typebtn') || initialType;
+      const targetArr = state.pea[chosenType];
+      const newContrib = (v.prixWorld||0)*(v.qteWorld||0) + (v.prixEM||0)*(v.qteEM||0);
+      const oldContrib = row ? (row.prixWorld||0)*(row.qteWorld||0) + (row.prixEM||0)*(row.qteEM||0) : 0;
+      const currentTotal = computePEA(state.pea).investiTotal;
+      const projectedTotal = currentTotal - oldContrib + newContrib;
+      if(projectedTotal > PEA_PLAFOND_VERSEMENTS + 0.01){
+        const dispo = Math.max(0, PEA_PLAFOND_VERSEMENTS - (currentTotal - oldContrib));
+        toast(`Plafond PEA dépassé : ${fmtEUR(dispo,0)} de versement encore disponible seulement`);
+        return false;
+      }
+      saveUndoSnapshot();
+      if(row){
+        // Si le type a changé, on déplace l'entrée d'un tableau à l'autre
+        if(chosenType !== arrayKey){
+          state.pea[arrayKey] = arr.filter(r=>r.id!==id);
+          targetArr.push({...row, ...v});
+        } else {
+          Object.assign(row, v);
+        }
+      } else {
+        targetArr.push({id:uid(), ...v});
+      }
+      saveState(); toast(id?'Versement modifié':'Versement ajouté', true); render();
+    },
+    onDelete: row ? ()=>{ saveUndoSnapshot(); state.pea[arrayKey] = arr.filter(r=>r.id!==id); saveState(); toast('Supprimé', true); render(); } : null,
+  });
+  // Injecte le sélecteur de type juste après le champ "Mois" (uniquement pour le PEA, sans toucher à openSheet)
+  const moisField = document.getElementById('sf_mois')?.closest('.field');
+  if(moisField){
+    moisField.insertAdjacentHTML('afterend', `
+      <div class="field">
+        <label>Type de versement</label>
+        <div style="display:flex;gap:8px">
+          <button type="button" data-typebtn="dca" class="${initialType==='dca'?'active':''}" style="flex:1;padding:11px;border-radius:12px;font-weight:700;font-size:13.5px;border:1.5px solid ${initialType==='dca'?C.indigo:C.border};background:${initialType==='dca'?C.indigoL:'transparent'};color:${initialType==='dca'?C.indigo:C.muted}">DCA</button>
+          <button type="button" data-typebtn="freeInvestments" class="${initialType==='freeInvestments'?'active':''}" style="flex:1;padding:11px;border-radius:12px;font-weight:700;font-size:13.5px;border:1.5px solid ${initialType==='freeInvestments'?C.violet:C.border};background:${initialType==='freeInvestments'?C.violetL:'transparent'};color:${initialType==='freeInvestments'?C.violet:C.muted}">Versement Libre</button>
+        </div>
+      </div>
+    `);
+    sheetEl().querySelectorAll('[data-typebtn]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        sheetEl().querySelectorAll('[data-typebtn]').forEach(b=>{
+          const isDca = b.getAttribute('data-typebtn')==='dca';
+          const active = b===btn;
+          b.classList.toggle('active', active);
+          b.style.borderColor = active ? (isDca?C.indigo:C.violet) : C.border;
+          b.style.background = active ? (isDca?C.indigoL:C.violetL) : 'transparent';
+          b.style.color = active ? (isDca?C.indigo:C.violet) : C.muted;
+        });
+      });
+    });
+  }
+}
+function openPeaSheet(id){
+  openPeaEntrySheet(id, 'dca', {add:'Ajouter un versement', edit:'Modifier ce versement'});
+}
+function openPeaFreeInvSheet(id){
+  openPeaEntrySheet(id, 'freeInvestments', {add:'Ajouter un versement libre', edit:'Modifier ce versement'});
+}
+function nextMonthGuess(entries){
+  const sorted = [...entries].sort((a,b)=> a.mois>b.mois?1:-1);
+  const last = sorted.length? sorted[sorted.length-1].mois : new Date().toISOString().slice(0,7);
+  const [y,m] = last.split('-').map(Number);
+  const nm = m===12?1:m+1, ny = m===12?y+1:y;
+  return `${ny}-${String(nm).padStart(2,'0')}`;
+}
+
+/* ---- CRYPTO ---- */
+/* ---- Liste positions Crypto groupée par année (année en cours détaillée, années passées dépliables) ---- */
+let cryptoExpandedYears = new Set();
+function renderCryptoPositionsList(positions, cryptoC){
+  if(!positions.length) return emptyState('₿','Aucune position','Ajoute ton premier achat');
+  const currentYear = String(new Date().getFullYear());
+  const byYear = {};
+  positions.forEach(p=>{ const y = (p.date||'').slice(0,4)||'?'; (byYear[y] = byYear[y]||[]).push(p); });
+  const pastYears = Object.keys(byYear).filter(y=>y!==currentYear).sort((a,b)=> b.localeCompare(a));
+  const orderedYears = [...(byYear[currentYear]?[currentYear]:[]), ...pastYears];
+
+  const posRow = (p)=>{
+    const valeur=(p.qte||0)*cryptoC.prixActuel, pl=valeur-(p.qte||0)*(p.prixAchat||0);
+    return rowItem({icon:btcIcon(34), iconBg:'transparent', iconColor:C.coral, title:fmtDate(p.date),
+      subtitle:`${p.qte} BTC @ ${fmtEUR(p.prixAchat,0)}`, value:fmtEUR(valeur,0),
+      valueSub:(pl>=0?'+':'')+fmtEUR(pl,0), valueColor:pl>=0?C.mint:C.coral, onClick:`c|${p.id}`, chevron:false});
+  };
+
+  return orderedYears.map(y=>{
+    const yearRows = byYear[y].slice().sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+    const totalValeur = yearRows.reduce((s,p)=> s + (p.qte||0)*cryptoC.prixActuel, 0);
+    const open = cryptoExpandedYears.has(y);
+    return `
+      ${rowItem({
+        icon:`<span style="font-size:11px;font-weight:800">${esc(y)}</span>`, iconBg:C.coralL, iconColor:C.coral,
+        title:`Année ${esc(y)}`, subtitle:'',
+        value:fmtEUR(totalValeur,0), valueSub:null, onClick:`cryptoyeartoggle|${y}`, chevron: open?'open':'closed'
+      })}
+      ${open?`<div style="padding-left:14px;border-left:2px solid ${C.border};margin-left:19px;display:flex;flex-direction:column;gap:8px">${yearRows.map(posRow).join('')}</div>`:''}
+    `;
+  }).join('<div style="height:2px"></div>');
+}
+function wireCryptoPositionEvents(cryptoC){
+  document.querySelectorAll('[data-rowclick^="c|"]').forEach(el=>{
+    el.addEventListener('click', ()=> openCryptoSheet(el.getAttribute('data-rowclick').split('|')[1]));
+  });
+  document.querySelectorAll('[data-rowclick^="cryptoyeartoggle|"]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const y = el.getAttribute('data-rowclick').split('|')[1];
+      if(cryptoExpandedYears.has(y)) cryptoExpandedYears.delete(y); else cryptoExpandedYears.add(y);
+      document.getElementById('cryptoList').innerHTML = renderCryptoPositionsList(state.crypto.positions, cryptoC);
+      wireCryptoPositionEvents(cryptoC);
+    });
+  });
+}
+function renderCryptoBody(calc){
+  const {cryptoC} = calc;
+  document.getElementById('portfBody').innerHTML = `
+    <div class="stat-scroll">
+      ${statPill('Valeur', fmtEUR(cryptoC.valeur,0), C.coral)}
+      ${statPill('Investi', fmtEUR(cryptoC.investi,0), C.slate)}
+      ${statPill('Perf.', fmtPct(cryptoC.perf), cryptoC.perf>=0?C.mint:C.coral, true)}
+    </div>
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between">
+      <div style="min-width:0"><div style="font-size:12px;font-weight:700;color:${C.muted}">PRIX BTC ACTUEL</div><div style="font-size:17px;font-weight:800">${fmtEUR(cryptoC.prixActuel,0)}</div><div data-price-status="crypto" style="font-size:11.5px;color:${C.muted};margin-top:2px">${esc(priceStatusText('crypto'))}</div></div>
+      <div style="display:flex;gap:8px;flex-shrink:0">
+        <button data-refresh-prices title="Actualiser les cours" aria-label="Actualiser les cours" style="width:36px;height:36px;border-radius:11px;background:#1B2440;display:flex;align-items:center;justify-content:center;border:1px solid ${C.border};color:${C.muted}">${ic('refresh',15)}</button>
+        <button id="editCryptoPriceBtn" style="width:36px;height:36px;border-radius:11px;background:#1B2440;display:flex;align-items:center;justify-content:center;border:1px solid ${C.border}">${ic('pencil',15)}</button>
+      </div>
+    </div>
+    ${sectionTitle('Positions BTC', C.coral)}
+    <div class="list" id="cryptoList">
+      ${renderCryptoPositionsList(state.crypto.positions, cryptoC)}
+    </div>
+    <button class="add-row-btn" id="addCryptoBtn">${ic('plus',17)} Ajouter un achat</button>
+  `;
+  document.getElementById('editCryptoPriceBtn').addEventListener('click', ()=>{
+    openSheet({
+      title:'Prix BTC actuel',
+      fields:[{key:'prixActuel', label:'Prix actuel (€)', type:'number'}],
+      values:{prixActuel: state.crypto.prixActuel},
+      onSave:(v)=>{ saveUndoSnapshot(); state.crypto.prixActuel = v.prixActuel||0; state.crypto.prixMeta = {src:'manual', at:new Date().toISOString()}; saveState(); toast('Prix mis à jour', true); render(); }
+    });
+  });
+  document.getElementById('addCryptoBtn').addEventListener('click', ()=> openCryptoSheet(null));
+  wireCryptoPositionEvents(cryptoC);
+}
+function openCryptoSheet(id){
+  const row = id ? state.crypto.positions.find(r=>r.id===id) : null;
+  openSheet({
+    title: id? 'Modifier la position' : 'Ajouter un achat BTC',
+    fields:[
+      {key:'date', label:"Date d'achat", type:'date', default: new Date().toISOString().slice(0,10)},
+      {row:[{key:'qte', label:'Quantité BTC', type:'number', step:'0.00000001'}, {key:'prixAchat', label:"Prix d'achat (€)", type:'number'}]},
+    ],
+    values: row || {},
+    onSave:(v)=>{
+      saveUndoSnapshot();
+      if(row) Object.assign(row, v); else state.crypto.positions.push({id:uid(), ...v});
+      saveState(); toast(id?'Position modifiée':'Achat ajouté', true); render();
+    },
+    onDelete: row? ()=>{ saveUndoSnapshot(); state.crypto.positions = state.crypto.positions.filter(r=>r.id!==id); saveState(); toast('Supprimé', true); render(); } : null,
+  });
+}
+
+/* ---- LIVRET ---- */
+function renderLivretBody(calc){
+  const {livretC} = calc;
+  document.getElementById('portfBody').innerHTML = `
+    <div class="stat-scroll">
+      ${statPill('Total épargné', fmtEUR(livretC.montant,0), C.mint)}
+      ${statPill('Taux moyen', fmtPct(livretC.tauxMoyen), C.slate)}
+      ${statPill('Intérêts/an', fmtEUR(livretC.interets,0), C.slate)}
+    </div>
+    ${sectionTitle('Livrets', C.mint)}
+    <div class="list">
+      ${state.livret.accounts.length? state.livret.accounts.map(a=>rowItem({
+        icon:piggyIcon(34), iconBg:'transparent', iconColor:C.mint, title:a.nom||'Livret',
+        subtitle:`Taux ${fmtPct(a.taux)}${a.plafond?` · plafond ${fmtEUR(a.plafond,0)}`:''}`,
+        value:fmtEUR(a.montant,0), valueSub:`+${fmtEUR((a.montant||0)*(a.taux||0),0)}/an`, valueColor:C.mint, onClick:`l|${a.id}`
+      })).join('') : emptyState('💶','Aucun livret','Ajoute ton premier livret')}
+    </div>
+    <button class="add-row-btn" id="addLivretBtn">${ic('plus',17)} Ajouter un livret</button>
+  `;
+  document.getElementById('addLivretBtn').addEventListener('click', ()=> openLivretSheet(null));
+  document.querySelectorAll('[data-rowclick^="l|"]').forEach(el=>{
+    el.addEventListener('click', ()=> openLivretSheet(el.getAttribute('data-rowclick').split('|')[1]));
+  });
+}
+function openLivretSheet(id){
+  const row = id ? state.livret.accounts.find(r=>r.id===id) : null;
+  openSheet({
+    title: id? 'Modifier le livret' : 'Ajouter un livret',
+    fields:[
+      {key:'nom', label:'Nom', type:'text', placeholder:'Livret A'},
+      {row:[{key:'taux', label:'Taux annuel', type:'percent', default:0.017}, {key:'plafond', label:'Plafond (€)', type:'number'}]},
+      {key:'montant', label:'Montant versé (€)', type:'number'},
+    ],
+    values: row || {},
+    onSave:(v)=>{
+      saveUndoSnapshot();
+      if(row) Object.assign(row, v); else state.livret.accounts.push({id:uid(), ...v});
+      saveState(); toast(id?'Livret modifié':'Livret ajouté', true); render();
+    },
+    onDelete: row? ()=>{ saveUndoSnapshot(); state.livret.accounts = state.livret.accounts.filter(r=>r.id!==id); saveState(); toast('Supprimé', true); render(); } : null,
+  });
+}
+
+/* ---- BRICKS ---- */
+function renderBricksBody(calc){
+  const {bricksC} = calc;
+  const rows = [...state.bricks.entries].sort((a,b)=> a.mois>b.mois?1:-1);
+  document.getElementById('portfBody').innerHTML = `
+    <div class="stat-scroll">
+      ${statPill('Capital à date', fmtEUR(bricksC.capitalADate,0), C.terra)}
+      ${statPill('Capital initial', fmtEUR(state.bricks.capitalInitial,0), C.slate)}
+      ${statPill('Bénéfices', fmtEUR(bricksC.beneficesCumules,0), C.slate)}
+    </div>
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-size:12px;font-weight:700;color:${C.muted}">CAPITAL INITIAL</div><div style="font-size:17px;font-weight:800">${fmtEUR(state.bricks.capitalInitial)}</div></div>
+      <button id="editBricksInitBtn" style="width:36px;height:36px;border-radius:11px;background:#1B2440;display:flex;align-items:center;justify-content:center;border:1px solid ${C.border}">${ic('pencil',15)}</button>
+    </div>
+    ${sectionTitle('Suivi mensuel', C.terra)}
+    <div class="list" id="bricksList">${renderBricksList(rows)}</div>
+    <button class="add-row-btn" id="addBricksBtn">${ic('plus',17)} Ajouter un mois</button>
+    <div style="font-size:11.5px;color:${C.muted};margin-top:12px">Plus de nouveaux dépôts : seuls les intérêts se réinvestissent.</div>
+  `;
+  document.getElementById('editBricksInitBtn').addEventListener('click', ()=>{
+    openSheet({
+      title:'Capital initial Bricks',
+      fields:[{key:'capitalInitial', label:'Capital initial (€)', type:'number'}],
+      values:{capitalInitial: state.bricks.capitalInitial},
+      onSave:(v)=>{ saveUndoSnapshot(); state.bricks.capitalInitial = v.capitalInitial||0; saveState(); toast('Mis à jour', true); render(); }
+    });
+  });
+  document.getElementById('addBricksBtn').addEventListener('click', ()=> openBricksSheet(null));
+  wireBricksEvents(rows);
+}
+let bricksExpandedYears = new Set();
+function renderBricksList(rows){
+  if(!rows.length) return emptyState('🧱','Aucune saisie','Ajoute ton premier mois');
+  const currentYear = String(new Date().getFullYear());
+  const byYear = {};
+  rows.forEach(r=>{ const y = r.mois.slice(0,4); (byYear[y] = byYear[y]||[]).push(r); });
+  const pastYears = Object.keys(byYear).filter(y=>y!==currentYear).sort((a,b)=> b.localeCompare(a));
+  const orderedYears = [...(byYear[currentYear]?[currentYear]:[]), ...pastYears];
+
+  const monthRow = (r)=> rowItem({
+    icon:bricksIcon(34), iconBg:'transparent', iconColor:C.terra, title:fmtMonthShort(r.mois),
+    subtitle:`Bénéfices perçus ${fmtEUR(r.benefices,0)}`, value:fmtEUR(r.capitalADate,0), valueSub:'capital à date', onClick:`b|${r.id}`, chevron:false
+  });
+
+  return orderedYears.map(y=>{
+    const yearRows = byYear[y].slice().sort((a,b)=> b.mois.localeCompare(a.mois));
+    const totalBenefices = yearRows.reduce((s,r)=> s+(r.benefices||0), 0);
+    const open = bricksExpandedYears.has(y);
+    return `
+      ${rowItem({
+        icon:`<span style="font-size:11px;font-weight:800">${esc(y)}</span>`, iconBg:C.terraL, iconColor:C.terra,
+        title:`Année ${esc(y)}`, subtitle: '',
+        value:fmtEUR(totalBenefices,0), valueSub: open?null:'bénéfices', onClick:`yeartogglebricks|${y}`, chevron: open?'open':'closed'
+      })}
+      ${open?`<div style="padding-left:14px;border-left:2px solid ${C.border};margin-left:19px;display:flex;flex-direction:column;gap:8px">${yearRows.map(monthRow).join('')}</div>`:''}
+    `;
+  }).join('<div style="height:2px"></div>');
+}
+function wireBricksEvents(rows){
+  document.querySelectorAll('[data-rowclick^="b|"]').forEach(el=>{
+    el.addEventListener('click', ()=> openBricksSheet(el.getAttribute('data-rowclick').split('|')[1]));
+  });
+  document.querySelectorAll('[data-rowclick^="yeartogglebricks|"]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const y = el.getAttribute('data-rowclick').split('|')[1];
+      if(bricksExpandedYears.has(y)) bricksExpandedYears.delete(y); else bricksExpandedYears.add(y);
+      document.getElementById('bricksList').innerHTML = renderBricksList(rows);
+      wireBricksEvents(rows);
+    });
+  });
+}
+function openBricksSheet(id){
+  const row = id ? state.bricks.entries.find(r=>r.id===id) : null;
+  openSheet({
+    title: id? 'Modifier ce mois' : 'Ajouter un mois',
+    fields:[
+      {key:'mois', label:'Mois', type:'month', default: nextMonthGuess(state.bricks.entries)},
+      {key:'benefices', label:'Bénéfices perçus (€)', type:'number'},
+      {key:'capitalADate', label:'Capital à date (€)', type:'number'},
+    ],
+    values: row || {},
+    onSave:(v)=>{
+      saveUndoSnapshot();
+      if(v.capitalADate==null || v.capitalADate===''){
+        const prevEntries = state.bricks.entries.filter(r=>row?r.id!==id:true).sort((a,b)=>a.mois.localeCompare(b.mois));
+        const before = prevEntries.filter(r=>r.mois<v.mois);
+        const base = before.length ? before[before.length-1].capitalADate : state.bricks.capitalInitial;
+        v.capitalADate = (base||0) + (v.benefices||0);
+      }
+      if(row) Object.assign(row, v); else state.bricks.entries.push({id:uid(), ...v});
+      saveState(); toast(id?'Mois modifié':'Mois ajouté', true); render();
+    },
+    onDelete: row? ()=>{ saveUndoSnapshot(); state.bricks.entries = state.bricks.entries.filter(r=>r.id!==id); saveState(); toast('Supprimé', true); render(); } : null,
+  });
+}
+
+/* ============================== CATÉGORIE PERSONNALISÉE (générique : SCPI, assurance vie...) ============================== */
+let customExpandedYears = {};
+function renderCustomAssetBody(asset, assetC){
+  const rows = [...asset.entries].sort((a,b)=> a.mois>b.mois?1:-1);
+  document.getElementById('portfBody').innerHTML = `
+    <div class="stat-scroll">
+      ${statPill('Capital à date', fmtEUR(assetC.capitalADate,0), asset.color)}
+      ${statPill('Capital initial', fmtEUR(asset.capitalInitial,0), C.slate)}
+      ${statPill('Bénéfices', fmtEUR(assetC.beneficesCumules,0), C.slate)}
+    </div>
+    <div class="grid2c" style="margin-bottom:0">
+      <div class="card" style="padding:14px;margin-bottom:0;display:flex;align-items:center;justify-content:space-between">
+        <div><div style="font-size:11px;font-weight:700;color:${C.muted}">CAPITAL INITIAL</div><div style="font-size:16px;font-weight:800">${fmtEUR(asset.capitalInitial,0)}</div></div>
+        <button id="editCustomInitBtn" style="width:32px;height:32px;flex-shrink:0;border-radius:10px;background:#1B2440;display:flex;align-items:center;justify-content:center;border:1px solid ${C.border}">${ic('pencil',13)}</button>
+      </div>
+      <div class="card" style="padding:14px;margin-bottom:0;display:flex;align-items:center;justify-content:space-between">
+        <div><div style="font-size:11px;font-weight:700;color:${C.muted}">RENDEMENT PROJETÉ</div><div style="font-size:16px;font-weight:800">${fmtPct(asset.rendement)}</div></div>
+        <button id="editCustomRendBtn" style="width:32px;height:32px;flex-shrink:0;border-radius:10px;background:#1B2440;display:flex;align-items:center;justify-content:center;border:1px solid ${C.border}">${ic('pencil',13)}</button>
+      </div>
+    </div>
+    <div class="note" style="margin:10px 2px 0">${ic('info',13)} Ce taux est propre à « ${esc(asset.name)} » — indépendant de Bricks, utilisé dans les Projections.</div>
+    ${sectionTitle('Suivi mensuel', asset.color)}
+    <div class="list" id="customList">${renderCustomAssetList(asset)}</div>
+    <button class="add-row-btn" id="addCustomBtn">${ic('plus',17)} Ajouter un mois</button>
+  `;
+  document.getElementById('editCustomInitBtn').addEventListener('click', ()=>{
+    openSheet({
+      title:`Capital initial — ${asset.name}`,
+      fields:[{key:'capitalInitial', label:'Capital initial (€)', type:'number'}],
+      values:{capitalInitial: asset.capitalInitial},
+      onSave:(v)=>{ saveUndoSnapshot(); asset.capitalInitial = v.capitalInitial||0; saveState(); toast('Mis à jour', true); render(); }
+    });
+  });
+  document.getElementById('editCustomRendBtn').addEventListener('click', ()=>{
+    openSheet({
+      title:`Rendement projeté — ${asset.name}`,
+      fields:[{key:'rendement', label:'Rendement annuel projeté', type:'percent'}],
+      values:{rendement: asset.rendement},
+      onSave:(v)=>{ saveUndoSnapshot(); asset.rendement = v.rendement||0; saveState(); toast('Mis à jour', true); render(); }
+    });
+  });
+  document.getElementById('addCustomBtn').addEventListener('click', ()=> openCustomAssetSheet(asset, null));
+  wireCustomAssetEvents(asset);
+}
+function renderCustomAssetList(asset){
+  const rows = [...asset.entries].sort((a,b)=> a.mois>b.mois?1:-1);
+  if(!rows.length) return emptyState('📅','Aucune saisie','Ajoute ton premier mois');
+  const currentYear = String(new Date().getFullYear());
+  const byYear = {};
+  rows.forEach(r=>{ const y = r.mois.slice(0,4); (byYear[y] = byYear[y]||[]).push(r); });
+  const pastYears = Object.keys(byYear).filter(y=>y!==currentYear).sort((a,b)=> b.localeCompare(a));
+  const orderedYears = [...(byYear[currentYear]?[currentYear]:[]), ...pastYears];
+  const expandedSet = customExpandedYears[asset.id] || (customExpandedYears[asset.id] = new Set());
+
+  const monthRow = (r)=> rowItem({
+    icon:ic('calendar',15), iconBg:asset.color+'22', iconColor:asset.color, title:fmtMonthShort(r.mois),
+    subtitle:`Bénéfices perçus ${fmtEUR(r.benefices,0)}`, value:fmtEUR(r.capitalADate,0), valueSub:'capital à date',
+    onClick:`custom|${r.id}`, chevron:false
+  });
+
+  return orderedYears.map(y=>{
+    const yearRows = byYear[y].slice().sort((a,b)=> b.mois.localeCompare(a.mois));
+    const totalBenefices = yearRows.reduce((s,r)=> s+(r.benefices||0), 0);
+    const open = expandedSet.has(y);
+    return `
+      ${rowItem({
+        icon:`<span style="font-size:11px;font-weight:800">${esc(y)}</span>`, iconBg:asset.color+'22', iconColor:asset.color,
+        title:`Année ${esc(y)}`, subtitle: '',
+        value:fmtEUR(totalBenefices,0), valueSub: open?null:'bénéfices', onClick:`customyeartoggle|${y}`, chevron: open?'open':'closed'
+      })}
+      ${open?`<div style="padding-left:14px;border-left:2px solid ${C.border};margin-left:19px;display:flex;flex-direction:column;gap:8px">${yearRows.map(monthRow).join('')}</div>`:''}
+    `;
+  }).join('<div style="height:2px"></div>');
+}
+function wireCustomAssetEvents(asset){
+  document.querySelectorAll('[data-rowclick^="custom|"]').forEach(el=>{
+    el.addEventListener('click', ()=> openCustomAssetSheet(asset, el.getAttribute('data-rowclick').split('|')[1]));
+  });
+  document.querySelectorAll('[data-rowclick^="customyeartoggle|"]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const y = el.getAttribute('data-rowclick').split('|')[1];
+      const set = customExpandedYears[asset.id];
+      if(set.has(y)) set.delete(y); else set.add(y);
+      document.getElementById('customList').innerHTML = renderCustomAssetList(asset);
+      wireCustomAssetEvents(asset);
+    });
+  });
+}
+function openCustomAssetSheet(asset, id){
+  const row = id ? asset.entries.find(r=>r.id===id) : null;
+  openSheet({
+    title: id? 'Modifier ce mois' : 'Ajouter un mois',
+    fields:[
+      {key:'mois', label:'Mois', type:'month', default: nextMonthGuess(asset.entries)},
+      {key:'benefices', label:'Bénéfices perçus (€)', type:'number'},
+      {key:'capitalADate', label:'Capital à date (€)', type:'number'},
+    ],
+    values: row || {},
+    onSave:(v)=>{
+      saveUndoSnapshot();
+      if(v.capitalADate==null || v.capitalADate===''){
+        const prevEntries = asset.entries.filter(r=>row?r.id!==id:true).sort((a,b)=>a.mois.localeCompare(b.mois));
+        const before = prevEntries.filter(r=>r.mois<v.mois);
+        const base = before.length ? before[before.length-1].capitalADate : asset.capitalInitial;
+        v.capitalADate = (base||0) + (v.benefices||0);
+      }
+      if(row) Object.assign(row, v); else asset.entries.push({id:uid(), ...v});
+      saveState(); toast(id?'Mois modifié':'Mois ajouté', true); render();
+    },
+    onDelete: row? ()=>{ saveUndoSnapshot(); asset.entries = asset.entries.filter(r=>r.id!==id); saveState(); toast('Supprimé', true); render(); } : null,
+  });
+}
+
+/* ============================== PAGE : PROJECTIONS ============================== */
+let projYearIdx = null;
+function renderProjections(calc){
+  const {peaC,cryptoC,livretC,bricksC} = calc;
+  const p = state.projections;
+  const currentYear = new Date().getFullYear();
+  const showPEA = !state.hiddenClasses.includes('pea');
+  const showCrypto = !state.hiddenClasses.includes('crypto');
+  const showBricks = !state.hiddenClasses.includes('bricks');
+  const showLivret = !state.hiddenClasses.includes('livret');
+  const simulation = [];
+  let peaV=peaC.valeurTotale, cryptoV=cryptoC.valeur, bricksV=bricksC.capitalADate;
+  let customValues = {};
+  state.customAssets.forEach(a=>{ customValues[a.id] = calc.customC[a.id].capitalADate; });
+  const customTotal = ()=> Object.values(customValues).reduce((s,v)=>s+v,0);
+  const rowTotal = (peaVv,cryptoVv,livretVv,bricksVv)=> (showPEA?peaVv:0)+(showCrypto?cryptoVv:0)+(showLivret?livretVv:0)+(showBricks?bricksVv:0)+customTotal();
+  const PEA_PLAFOND_VERSEMENTS = 150000;
+  let peaVersements = peaC.investiTotal; // versements cumulés réels à ce jour (hors plus-value)
+  const annualContribCrypto = showCrypto?p.contribCrypto:0;
+  let capitalInvesti = (showPEA?peaC.investiTotal:0) + (showCrypto?cryptoC.investi:0) + (showLivret?p.livretFixe:0) + (showBricks?state.bricks.capitalInitial:0)
+    + state.customAssets.reduce((s,a)=> s+a.capitalInitial, 0);
+  simulation.push({annee:0, pea:peaV, crypto:cryptoV, livret:p.livretFixe, bricks:bricksV, custom:customTotal(), customByAsset:{...customValues}, total:rowTotal(peaV,cryptoV,p.livretFixe,bricksV), capitalInvesti, benefices:rowTotal(peaV,cryptoV,p.livretFixe,bricksV)-capitalInvesti, peaPlafondAtteint:false});
+  for(let y=1;y<=p.horizon;y++){
+    const contribPEAAnnuelle = showPEA ? Math.max(0, Math.min(p.contribPEA*12, PEA_PLAFOND_VERSEMENTS - peaVersements)) : 0;
+    peaV = peaV*(1+p.rendementPEA) + contribPEAAnnuelle;
+    peaVersements += contribPEAAnnuelle;
+    cryptoV = cryptoV*(1+p.rendementCrypto) + annualContribCrypto;
+    bricksV = bricksV*(1+p.rendementBricks);
+    state.customAssets.forEach(a=>{ customValues[a.id] = customValues[a.id]*(1+(a.rendement||0)); });
+    capitalInvesti += contribPEAAnnuelle + annualContribCrypto;
+    const total = rowTotal(peaV,cryptoV,p.livretFixe,bricksV);
+    simulation.push({annee:y, pea:peaV, crypto:cryptoV, livret:p.livretFixe, bricks:bricksV, custom:customTotal(), customByAsset:{...customValues}, total, capitalInvesti, benefices: total-capitalInvesti, peaPlafondAtteint: peaVersements>=PEA_PLAFOND_VERSEMENTS});
+  }
+  const peaPlafondAnnee = simulation.find(r=>r.peaPlafondAtteint);
+  const finalRow = simulation[simulation.length-1];
+  const revenusPassifs = (showLivret?livretC.interets:0) + (showBricks?bricksC.dernierMoisBenefice*12:0);
+
+  const html = `
+    <div class="topbar"><div><h1>Projections</h1><div class="sub">Simulation sur ${p.horizon} ans — non garantie</div></div></div>
+    <div class="pad fade-in">
+      ${heroCard(`Valeur projetée en ${currentYear+p.horizon}`, fmtEUR(finalRow.total))}
+      <div class="stat-scroll">
+        ${statPill('Capital investi', fmtEUR(finalRow.capitalInvesti,0), C.slate)}
+        ${statPill('Bénéfices cumulés', fmtEUR(finalRow.benefices,0), C.slate)}
+      </div>
+
+      ${sectionTitle('Hypothèses', C.sky)}
+      <button class="card" id="editHypBtn" style="font-size:13px;width:100%;text-align:left;display:block;cursor:pointer">
+        ${showPEA?`<div style="display:flex;justify-content:space-between;padding:6px 0">Rendement PEA <b>${fmtPct(p.rendementPEA)}</b></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0">DCA PEA mensuel <b>${fmtEUR(p.contribPEA,0)}</b></div>`:''}
+        ${showCrypto?`<div style="display:flex;justify-content:space-between;padding:6px 0">Rendement Crypto <b>${fmtPct(p.rendementCrypto)}</b></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0">DCA Crypto annuel <b>${fmtEUR(p.contribCrypto,0)}</b></div>`:''}
+        ${showLivret?`<div style="display:flex;justify-content:space-between;padding:6px 0">Livrets (fixe) <b>${fmtEUR(p.livretFixe,0)}</b></div>`:''}
+        ${showBricks?`<div style="display:flex;justify-content:space-between;padding:6px 0">Rendement Bricks <b>${fmtPct(p.rendementBricks)}</b></div>`:''}
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid ${C.border};color:${C.indigo};font-weight:700">
+          ${ic('pencil',14)} Modifier les hypothèses
+        </div>
+      </button>
+      ${state.customAssets.length? `
+      <div class="card" style="font-size:13px">
+        ${state.customAssets.map(a=>`<div style="display:flex;justify-content:space-between;padding:6px 0">Rendement ${esc(a.name)} <b>${fmtPct(a.rendement||0)}</b></div>`).join('')}
+        <div class="note" style="padding-top:6px">${ic('info',13)} Modifiable depuis la page de chaque catégorie, dans Actifs.</div>
+      </div>` : ''}
+      ${showPEA && peaPlafondAnnee ? `<div class="note" style="padding:0 2px">${ic('info',13)} Plafond légal de versement PEA (150 000 €) atteint en ${currentYear+peaPlafondAnnee.annee} — au-delà, seuls les rendements continuent de jouer, plus aucun nouveau versement n'est simulé.</div>` : ''}
+      ${state.hiddenClasses.length? `<div class="note" style="padding:0 2px">${ic('info',13)} Catégories masquées (${state.hiddenClasses.map(k=>({pea:'PEA',crypto:'Crypto',livret:'Livrets',bricks:'Bricks'}[k]||k)).join(', ')}) exclues de cette simulation.</div>` : ''}
+
+      ${sectionTitle('Composition du patrimoine', C.ink)}
+      <div class="card">
+        <div id="projCapBeneCallout" style="display:flex;gap:10px;margin-bottom:14px"></div>
+        <div class="chart-box"><div id="chart-proj-stack"></div></div>
+      </div>
+
+      ${sectionTitle('Détail par année', C.sky)}
+      <div class="card">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px">
+          <span style="font-size:13px;font-weight:700;color:${C.muted}">Année</span>
+          <span id="projYearLabel" style="font-size:20px;font-weight:800;color:${C.ink}"></span>
+        </div>
+        <input type="range" id="projYearSlider" class="year-slider" min="0" max="${p.horizon}" step="1">
+        <div id="projYearBreakdown" class="list" style="margin-top:14px"></div>
+      </div>
+
+      ${(showLivret||showBricks)? `
+      ${sectionTitle('Revenus passifs annuels', C.amber)}
+      <div class="card">
+        <div class="list">
+          ${showLivret? rowItem({icon:piggyIcon(34), iconBg:'transparent', iconColor:C.mint, title:'Intérêts Livrets', subtitle:'Garanti', value:fmtEUR(livretC.interets,0), onClick:''}) : ''}
+          ${showBricks? rowItem({icon:bricksIcon(34), iconBg:'transparent', iconColor:C.terra, title:'Bénéfices Bricks (annualisés)', subtitle:'Estimation', value:fmtEUR(bricksC.dernierMoisBenefice*12,0), onClick:''}) : ''}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px;margin-top:10px;border-top:1px solid ${C.border}">
+          <span style="font-weight:800;font-size:14px">Total / an</span><span style="font-weight:800;font-size:16px">${fmtEUR(revenusPassifs)}</span>
+        </div>
+      </div>` : ''}
+    </div>
+  `;
+  document.getElementById('content').innerHTML = html;
+
+  const labels = simulation.map(r=>currentYear+r.annee);
+  const yearLabelIdx = pickYearLabelIndices(currentYear, p.horizon);
+  const stackedDatasets = [
+    ...(showPEA?[{label:'PEA', data:simulation.map(r=>Math.round(r.pea)), color:C.indigo}]:[]),
+    ...(showCrypto?[{label:'Crypto', data:simulation.map(r=>Math.round(r.crypto)), color:C.coral}]:[]),
+    ...(showLivret?[{label:'Livrets', data:simulation.map(r=>Math.round(r.livret)), color:C.mint}]:[]),
+    ...(showBricks?[{label:'Bricks', data:simulation.map(r=>Math.round(r.bricks)), color:C.terra}]:[]),
+    ...state.customAssets.map((a,i)=>({label:a.name, data:simulation.map(r=>Math.round(r.customByAsset[a.id]||0)), color:PALETTE[(4+i)%PALETTE.length]})),
+  ];
+  const drawStackedChart = (highlightIdx)=>{
+    document.getElementById('chart-proj-stack').innerHTML = svgStackedBar(labels, stackedDatasets, {height:220, labelIndices:yearLabelIdx, highlightIndex:highlightIdx});
+  };
+  const drawCapBeneCallout = (idx)=>{
+    const r = simulation[idx];
+    document.getElementById('projCapBeneCallout').innerHTML = `
+      <div style="flex:1;background:${C.indigoL};border-radius:14px;padding:10px 12px">
+        <div style="font-size:11px;font-weight:700;color:${C.indigo};opacity:.8">CAPITAL INVESTI</div>
+        <div style="font-size:17px;font-weight:800;color:${C.indigo};margin-top:2px">${fmtEUR(r.capitalInvesti,0)}</div>
+      </div>
+      <div style="flex:1;background:${C.mintL};border-radius:14px;padding:10px 12px">
+        <div style="font-size:11px;font-weight:700;color:${C.mint};opacity:.8">BÉNÉFICES</div>
+        <div style="font-size:17px;font-weight:800;color:${C.mint};margin-top:2px">${fmtEUR(r.benefices,0)}</div>
+      </div>
+    `;
+  };
+
+  if(projYearIdx===null || projYearIdx>p.horizon) projYearIdx = Math.min(10, p.horizon);
+  drawCapBeneCallout(projYearIdx);
+  const slider = document.getElementById('projYearSlider');
+  slider.value = projYearIdx;
+  const updateSliderFill = ()=>{
+    const pct = p.horizon>0 ? (parseInt(slider.value,10)/p.horizon)*100 : 0;
+    slider.style.setProperty('--pct', pct+'%');
+  };
+  updateSliderFill();
+  const drawBreakdown = (idx)=>{
+    const r = simulation[idx];
+    document.getElementById('projYearLabel').textContent = currentYear + idx;
+    const rows = [
+      ...(showPEA?[{name:'PEA', value:r.pea, icon:ic('world',16), iconBg:C.indigoL, iconColor:C.indigo}]:[]),
+      ...(showCrypto?[{name:'Crypto', value:r.crypto, icon:btcIcon(34), iconBg:'transparent', iconColor:C.coral}]:[]),
+      ...(showBricks?[{name:'Bricks', value:r.bricks, icon:bricksIcon(34), iconBg:'transparent', iconColor:C.terra}]:[]),
+      ...(showLivret?[{name:'Livrets', value:r.livret, icon:piggyIcon(34), iconBg:'transparent', iconColor:C.mint}]:[]),
+      ...state.customAssets.map(a=>({name:a.name, value:r.customByAsset[a.id]||0, icon:`<span style="font-size:15px">${a.icon||'🏢'}</span>`, iconBg:a.color+'22', iconColor:a.color})),
+    ].sort((a,b)=>b.value-a.value);
+    document.getElementById('projYearBreakdown').innerHTML = rows.map(row=> rowItem({
+      icon:row.icon, iconBg:row.iconBg, iconColor:row.iconColor, title:row.name,
+      subtitle: r.total>0? fmtPct(row.value/r.total) : '', value: fmtEUR(row.value,0), onClick:''
+    })).join('') + `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;margin-top:4px;border-top:1px solid ${C.border}">
+        <span style="font-weight:800;font-size:14px">Total</span><span style="font-weight:800;font-size:16px">${fmtEUR(r.total,0)}</span>
+      </div>`;
+  };
+  drawBreakdown(projYearIdx);
+  drawStackedChart(projYearIdx);
+  slider.addEventListener('input', ()=>{ projYearIdx = parseInt(slider.value,10); drawBreakdown(projYearIdx); updateSliderFill(); drawCapBeneCallout(projYearIdx); drawStackedChart(projYearIdx); });
+
+  document.getElementById('editHypBtn').addEventListener('click', ()=>{
+    openSheet({
+      title:'Hypothèses de projection',
+      fields:[
+        {row:[{key:'rendementPEA', label:'Rendement PEA', type:'percent'}, {key:'contribPEA', label:'DCA PEA/mois (€)', type:'number'}]},
+        {row:[{key:'rendementCrypto', label:'Rendement Crypto', type:'percent'}, {key:'contribCrypto', label:'DCA Crypto/an (€)', type:'number'}]},
+        {row:[{key:'rendementBricks', label:'Rendement Bricks', type:'percent'}, {key:'livretFixe', label:'Livrets fixe (€)', type:'number'}]},
+        {key:'horizon', label:'Horizon (années)', type:'number', step:'1'},
+      ],
+      values: p,
+      onSave:(v)=>{
+        saveUndoSnapshot();
+        Object.assign(state.projections, {
+          rendementPEA:v.rendementPEA||0, contribPEA:v.contribPEA||0, rendementCrypto:v.rendementCrypto||0,
+          contribCrypto:v.contribCrypto||0, rendementBricks:v.rendementBricks||0, livretFixe:v.livretFixe||0,
+          horizon: Math.max(1, Math.round(v.horizon||30)),
+        });
+        saveState(); toast('Hypothèses mises à jour', true); savedScrollY = 0; render(true);
+      }
+    });
+  });
+}
+
+/* ============================== MOTEUR APP ============================== */
+const NAV_ITEMS = [
+  {key:'accueil', label:'Vue globale', icon:'compass', color:C.indigo},
+  {key:'portefeuille', label:'Actifs', icon:'wallet', color:C.indigo},
+  {key:'projections', label:'Projections', icon:'trend', color:C.indigo},
+];
+let currentPage = 'accueil';
+
+function renderShell(){
+  document.getElementById('app').innerHTML = `
+    <div class="app">
+      <div class="desktop-rail" id="rail"></div>
+      <div class="main"><div class="screen">
+        <div id="content"></div>
+        <div class="bottom-dock">
+          <div id="reminderBanner"></div>
+          <div class="tabbar" id="tabbar"></div>
+        </div>
+      </div></div>
+    </div>
+  `;
+  const rail = document.getElementById('rail');
+  const tabbar = document.getElementById('tabbar');
+  NAV_ITEMS.forEach(item=>{
+    const rb = document.createElement('button');
+    rb.className='rail-btn'; rb.innerHTML = ic(item.icon,22);
+    rb.addEventListener('click', ()=>{ currentPage=item.key; render(true); });
+    rail.appendChild(rb);
+    const tb = document.createElement('button');
+    tb.innerHTML = `<span class="ic">${ic(item.icon,23)}</span><span class="lbl">${item.label}</span>`;
+    tb.addEventListener('click', ()=>{ currentPage=item.key; render(true); });
+    tabbar.appendChild(tb);
+  });
+  renderReminderBanner();
+}
+function shouldShowBackupReminder(){
+  const now = new Date();
+  if(now.getDate() < 15) return false;
+  const ym = now.toISOString().slice(0,7);
+  return state.lastExportMonth !== ym;
+}
+function renderReminderBanner(){
+  const el = document.getElementById('reminderBanner');
+  if(!el) return;
+  if(!shouldShowBackupReminder()){ el.innerHTML=''; return; }
+  el.innerHTML = `<div class="reminder-banner">
+    <span class="txt">📥 Pense à exporter tes données ce mois-ci</span>
+    <button id="reminderExportBtn">Exporter</button>
+  </div>`;
+  document.getElementById('reminderExportBtn').addEventListener('click', exportBackupJSON);
+}
+
+function render(resetScroll){
+  document.querySelectorAll('.rail-btn').forEach((btn,i)=> btn.classList.toggle('active', NAV_ITEMS[i].key===currentPage));
+  document.querySelectorAll('.tabbar button').forEach((btn,i)=> btn.classList.toggle('active', NAV_ITEMS[i].key===currentPage));
+  const calc = getCalc();
+  ({accueil:renderAccueil, portefeuille:renderPortefeuille, projections:renderProjections}[currentPage])(calc);
+  if(resetScroll) window.scrollTo(0,0);
+}
+
+renderShell();
+render();
+initPriceRefresh();
+registerServiceWorker();
+</script>
+
+</body></html>
