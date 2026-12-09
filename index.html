@@ -335,7 +335,7 @@ const CUSTOM_COLOR_CHOICES = [C.indigo, C.coral, C.mint, C.amber, C.violet, C.te
 
 /* ============================== STOCKAGE LOCAL (100% sur l'appareil) ============================== */
 const STORAGE_KEY = "patrimoine-data-v2";
-const APP_VERSION = "2026-12-08 · build 2 · cours auto";
+const APP_VERSION = "2026-12-08 · build 3 · onglet Maison";
 function migrateState(parsed){
   if(!parsed.pea.freeInvestments) parsed.pea.freeInvestments = [];
   if(!parsed.pea.prixMeta) parsed.pea.prixMeta = {world:null, em:null};
@@ -2625,8 +2625,17 @@ const NAV_ITEMS = [
   {key:'accueil', label:'Vue globale', icon:'compass', color:C.indigo},
   {key:'portefeuille', label:'Actifs', icon:'wallet', color:C.indigo},
   {key:'projections', label:'Projections', icon:'trend', color:C.indigo},
+  {key:'maison', label:'Maison', icon:'home', color:C.indigo},
 ];
 let currentPage = 'accueil';
+
+/* ---- Onglet Maison (vide pour l'instant) ---- */
+function renderMaison(){
+  document.getElementById('content').innerHTML = `
+    <div class="topbar"><div><h1>Maison</h1></div></div>
+    <div class="pad fade-in"></div>
+  `;
+}
 
 function renderShell(){
   document.getElementById('app').innerHTML = `
@@ -2676,7 +2685,7 @@ function render(resetScroll){
   document.querySelectorAll('.rail-btn').forEach((btn,i)=> btn.classList.toggle('active', NAV_ITEMS[i].key===currentPage));
   document.querySelectorAll('.tabbar button').forEach((btn,i)=> btn.classList.toggle('active', NAV_ITEMS[i].key===currentPage));
   const calc = getCalc();
-  ({accueil:renderAccueil, portefeuille:renderPortefeuille, projections:renderProjections}[currentPage])(calc);
+  ({accueil:renderAccueil, portefeuille:renderPortefeuille, projections:renderProjections, maison:renderMaison}[currentPage])(calc);
   if(resetScroll) window.scrollTo(0,0);
 }
 
