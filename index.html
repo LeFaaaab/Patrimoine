@@ -216,6 +216,33 @@ svg{display:block;}
 /* ---------- Actualisation des cours ---------- */
 @keyframes spin{to{transform:rotate(360deg);}}
 [data-refresh-prices].spin svg{animation:spin 1s linear infinite;}
+/* ---------- Version ordinateur (écran >= 1100 px) ---------- */
+@media(min-width:1100px){
+  .screen{max-width:1320px;box-shadow:none;}
+  .topbar{padding-left:40px;padding-right:40px;}
+  .topbar h1{font-size:27px;}
+  .topbar .sub{font-size:13.5px;}
+  .pad{padding:8px 40px 40px;}
+  .stat-pill{padding:15px 16px;}
+  .stat-pill .l{font-size:10.5px;}
+  .stat-pill .v{font-size:19px;}
+  .segwrap{margin:0 -40px 8px;padding:0 40px;}
+  /* grille 2 colonnes : titre + contenu de chaque section sont regroupés par le JS (voir layoutDesktop) */
+  .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;align-items:start;grid-auto-flow:row dense;}
+  .dgrid>*{min-width:0;}
+  .dgrid>*:not(.dsec){grid-column:1/-1;}
+  .dgrid>.dsec{grid-column:auto;}
+  .dgrid>.dsec>.section-title:first-child{margin-top:18px;}
+  .dgrid:has(>.hero)>.hero{grid-column:1;margin:6px 0 16px;padding:30px 30px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;}
+  .dgrid:has(>.hero) .hero .val{font-size:54px;}
+  .dgrid:has(>.hero):has(>.seg)>.hero{grid-row:span 2;}
+  .dgrid:has(>.hero)>.seg,.dgrid:has(>.hero)>.stat-scroll{grid-column:2;}
+  .dgrid:has(>.hero)>.seg{align-self:end;margin-top:6px;}
+  .dgrid:has(>.hero):not(:has(>.seg))>.stat-scroll{align-self:center;margin:6px 0 16px;}
+  .dgrid>[data-dfoot]{grid-column:1/-1;}
+  [data-price-status]{flex:0 1 auto!important;}
+  [data-price-status]+[data-refresh-prices]{margin-right:auto;}
+}
 </style>
 </head>
 <body>
@@ -335,7 +362,7 @@ const CUSTOM_COLOR_CHOICES = [C.indigo, C.coral, C.mint, C.amber, C.violet, C.te
 
 /* ============================== STOCKAGE LOCAL (100% sur l'appareil) ============================== */
 const STORAGE_KEY = "patrimoine-data-v2";
-const APP_VERSION = "2026-12-08 · build 3 · onglet Maison";
+const APP_VERSION = "2026-12-09 · build 4 · version ordinateur";
 function migrateState(parsed){
   if(!parsed.pea.freeInvestments) parsed.pea.freeInvestments = [];
   if(!parsed.pea.prixMeta) parsed.pea.prixMeta = {world:null, em:null};
@@ -1383,7 +1410,7 @@ function renderAccueil(calc){
         <div style="font-size:12.5px;font-weight:700;color:${C.muted};margin-bottom:6px">TOP SECTEURS</div>
         ${topSect.length? topSect.map(([n,v])=>barRow(n,v,peaC.valeurTotale,C.violet)).join('') : ''}
       </div>
-      <div style="text-align:center;font-size:10.5px;color:${C.muted};opacity:.5;padding:4px 0 2px">${esc(APP_VERSION)}</div>
+      <div data-dfoot style="text-align:center;font-size:10.5px;color:${C.muted};opacity:.5;padding:4px 0 2px">${esc(APP_VERSION)}</div>
     </div>
   `;
   document.getElementById('content').innerHTML = html;
@@ -2689,8 +2716,39 @@ function render(resetScroll){
   if(resetScroll) window.scrollTo(0,0);
 }
 
+/* ============================== VERSION ORDINATEUR ============================== */
+// Sur écran large (>= 1100 px) on regroupe chaque « titre de section + son contenu » dans un bloc,
+// que le CSS range en 2 colonnes. Sur mobile/tablette rien n'est touché.
+const DESKTOP_MQ = window.matchMedia('(min-width:1100px)');
+function desktopGroup(container){
+  if(!container || container.dataset.dl) return;
+  container.dataset.dl = '1';
+  if(![...container.children].some(el=>el.classList.contains('section-title'))) return;
+  let cur = null;
+  [...container.children].forEach(el=>{
+    if(el.hasAttribute('data-dfoot')){ cur = null; return; }
+    if(el.classList.contains('section-title')){
+      cur = document.createElement('section'); cur.className = 'dsec';
+      container.insertBefore(cur, el); cur.appendChild(el);
+    }else if(cur){ cur.appendChild(el); }
+  });
+  container.classList.add('dgrid');
+}
+function layoutDesktop(){
+  if(!DESKTOP_MQ.matches) return;
+  const c = document.getElementById('content'); if(!c) return;
+  c.querySelectorAll(':scope > .pad, #portfBody').forEach(desktopGroup);
+}
+function initDesktopLayout(){
+  new MutationObserver(layoutDesktop).observe(document.getElementById('app'), {childList:true, subtree:true});
+  const onChange = ()=> render();
+  if(DESKTOP_MQ.addEventListener) DESKTOP_MQ.addEventListener('change', onChange); else DESKTOP_MQ.addListener(onChange);
+}
+
 renderShell();
+initDesktopLayout();
 render();
+layoutDesktop();
 initPriceRefresh();
 registerServiceWorker();
 </script>
